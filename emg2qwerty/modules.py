@@ -337,6 +337,39 @@ class BatchLogSpectrogram(nn.Module):
         return logspec.contiguous(), frame_lengths.to(lengths.dtype)
 
 
+class LearnableFilterbank(BatchLogSpectrogram):
+    """Learnable replacement for `BatchLogSpectrogram` on raw EMG.
+
+    Every electrode signal goes through the same bank of ``n_fft // 2 + 1``
+    cosine/sine filter pairs (1D convolution, kernel ``n_fft``, stride
+    ``hop_length``); each pair's squared outputs are summed and log10-compressed.
+    ``init="stft"`` starts exactly at the Hann-windowed, normalized STFT power
+    spectrum, i.e. the same features as `BatchLogSpectrogram`, so training only
+    changes the filters away from it; ``init="random"`` learns them from scratch."""
+
+    def __init__(self, n_fft: int = 64, hop_length: int = 16, init: str = "stft") -> None:
+        super().__init__(n_fft, hop_length)
+        import math
+
+        n_bins = n_fft // 2 + 1
+        t = torch.arange(n_fft, dtype=torch.float32)
+        k = torch.arange(n_bins, dtype=torch.float32)
+        angle = 2 * math.pi * k[:, None] * t[None, :] / n_fft
+        scale = self.window / self.window.pow(2).sum().sqrt()
+        weight = torch.cat([torch.cos(angle), -torch.sin(angle)], dim=0) * scale
+        if init == "random":
+            weight = torch.randn_like(weight) * weight.std()
+        elif init != "stft":
+            raise ValueError(f"unknown init {init!r}")
+        self.n_bins = n_bins
+        self.weight = nn.Parameter(weight.unsqueeze(1))  # (2 * bins, 1, n_fft)
+
+    def _logspec(self, signals: torch.Tensor) -> torch.Tensor:
+        y = nn.functional.conv1d(signals.unsqueeze(1), self.weight, stride=self.hop_length)
+        power = y[:, : self.n_bins].pow(2) + y[:, self.n_bins :].pow(2)  # (B, bins, F)
+        return torch.log10(power + 1e-6)
+
+
 class BatchSpecAugment(nn.Module):
     """`transforms.SpecAugment` for a padded batch (F, N, *channels, freq), training only.
     Per item, U{0..n} masks are drawn; each mask is i.i.d. per (item, channel group)

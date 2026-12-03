@@ -39,6 +39,7 @@ module:
     hop_length: 16  # 2 kHz -> 125 Hz frames
     resample_freq: null  # e.g. 1000: anti-aliased resampling on the GPU before the STFT
     lowpass_only: false  # with resample_freq: band-limit but keep 2 kHz sampling (control)
+    learnable_filterbank: null  # "stft" / "random": learn the filters instead of a fixed STFT
     specaug:
       n_time_masks: 3
       time_mask_param: 25  # Max 200ms per time mask for 125Hz spectrogram

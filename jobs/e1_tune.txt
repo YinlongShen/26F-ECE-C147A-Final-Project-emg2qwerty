@@ -1,0 +1,26 @@
+# E1 equal-budget tuning: frame rate x SpecAugment per encoder, 75 epochs.
+# TDS/BiLSTM SpecAugment-on points are the E3 hop16/hop32 runs.
+tds_125hz_specoff            | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+tds_62hz_specoff             | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.kernel_width=17 module.gpu_frontend.specaug=null
+bilstm_125hz_specoff         | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+bilstm_62hz_specoff          | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+bigru_125hz_specon           | model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501
+bigru_62hz_specon            | model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+bigru_125hz_specoff          | model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+bigru_62hz_specoff           | model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+tds_bilstm_125hz_specon      | model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501
+tds_bilstm_62hz_specon       | model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_width=15 module.gpu_frontend.specaug.time_mask_param=12
+tds_bilstm_125hz_specoff     | model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+tds_bilstm_62hz_specoff      | model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_width=15 module.gpu_frontend.specaug=null
+lstm_causal_125hz_specon     | model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501
+lstm_causal_62hz_specon      | model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+lstm_causal_125hz_specoff    | model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+lstm_causal_62hz_specoff     | model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+conformer_125hz_specon       | model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501
+conformer_62hz_specon        | model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_size=15 module.test_chunk_frames=250 module.gpu_frontend.specaug.time_mask_param=12
+conformer_125hz_specoff      | model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+conformer_62hz_specoff       | model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_size=15 module.test_chunk_frames=250 module.gpu_frontend.specaug=null
+transformer_125hz_specon     | model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501
+transformer_62hz_specon      | model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.test_chunk_frames=250 module.gpu_frontend.specaug.time_mask_param=12
+transformer_125hz_specoff    | model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+transformer_62hz_specoff     | model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.test_chunk_frames=250 module.gpu_frontend.specaug=null

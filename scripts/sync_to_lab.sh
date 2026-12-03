@@ -16,6 +16,6 @@ HOST="${HOST:-lab}"
 
 rsync -az \
   --exclude .git --exclude /data --exclude /logs --exclude __pycache__ \
-  --exclude '*.egg-info' --exclude 'models/*.ckpt' --exclude 'models/personalized-*' \
+  --exclude '*.egg-info' --exclude /jobs/e1_final.txt --exclude /jobs/e1_selection.json --exclude 'models/*.ckpt' --exclude 'models/personalized-*' \
   "$REPO/" "$HOST:ece147a/emg2qwerty/"
 echo "synced $(head -2 "$REPO/REVISION" | tr '\n' ' ')to $HOST"

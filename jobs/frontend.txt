@@ -1,0 +1,7 @@
+# Front end: learnable filterbank on raw EMG (STFT or random init), 75 epochs.
+tds_learnfb_stft_s1501       | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.learnable_filterbank=stft
+bilstm_learnfb_stft_s1501    | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.learnable_filterbank=stft
+bilstm_learnfb_random_s1501  | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.learnable_filterbank=random
+tds_learnfb_stft_s2          | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.gpu_frontend.learnable_filterbank=stft
+bilstm_learnfb_stft_s2       | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.gpu_frontend.learnable_filterbank=stft
+bilstm_learnfb_random_s2     | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.gpu_frontend.learnable_filterbank=random

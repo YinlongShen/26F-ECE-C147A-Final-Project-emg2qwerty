@@ -54,6 +54,38 @@ def sample_rate_overrides(fs: int, lowpass_only: bool = False) -> list[str]:
                 f"module.gpu_frontend.specaug.freq_mask_param={max(1, round(4 * bins / 33))}"]
 
 
+ARCHS = {"tds": "tds_generic", "bilstm": "bilstm_ctc", "bigru": "bigru_ctc",
+         "tds_bilstm": "tds_bilstm_ctc", "lstm_causal": "lstm_causal_ctc",
+         "conformer": "conformer_ctc", "transformer": "transformer_ctc"}
+TUNE_CONFIGS = [("125hz_specon", 16, True), ("62hz_specon", 32, True),
+                ("125hz_specoff", 16, False), ("62hz_specoff", 32, False)]
+
+
+def tune_overrides(arch: str, hop: int, spec_on: bool) -> list[str]:
+    """Equal tuning grid for every encoder: frame rate (125 / 62.5 Hz, keeping
+    receptive fields and masks fixed in seconds) x SpecAugment on/off."""
+    o: list[str] = []
+    if hop == 32:
+        o += ["module.gpu_frontend.hop_length=32", "module.context_frames=[56,6]"]
+        o += {"tds": ["module.encoder.kernel_width=17"],
+              "tds_bilstm": ["module.encoder.conv_kernel_width=15"],
+              "conformer": ["module.encoder.conv_kernel_size=15"]}.get(arch, [])
+        if arch in ("conformer", "transformer"):
+            o.append("module.test_chunk_frames=250")  # keep 4 s test chunks
+        if spec_on:
+            o.append("module.gpu_frontend.specaug.time_mask_param=12")
+    if not spec_on:
+        o.append("module.gpu_frontend.specaug=null")
+    return o
+
+
+def tune_source(arch: str, cfg: str) -> str:
+    """Run directory of a tuning point; TDS/BiLSTM spec-on points come from E3."""
+    if arch in ("tds", "bilstm") and cfg.endswith("specon"):
+        return f"logs/e3_resolution/{arch}_hop{16 if cfg.startswith('125') else 32}_s1501"
+    return f"logs/e1_tune/{arch}_{cfg}"
+
+
 def fixed_steps_overrides(n_sessions: int) -> list[str]:
     """Same number of gradient steps as ABLATION_EPOCHS on all 16 sessions."""
     f = STEPS_PER_EPOCH_16 / n_sessions
@@ -112,16 +144,34 @@ def main() -> None:
     (JOBS / "e4_data.txt").write_text("\n".join(e4) + "\n")
 
     # E1 seeds 2 and 3 for the main table (150 epochs, default recipe).
-    archs = {"tds": "tds_generic", "bilstm": "bilstm_ctc", "bigru": "bigru_ctc",
-             "tds_bilstm": "tds_bilstm_ctc", "lstm_causal": "lstm_causal_ctc",
-             "conformer": "conformer_ctc", "transformer": "transformer_ctc"}
     e1 = ["# E1 main table, seeds 2 and 3 (seed 1501 is jobs/arch.txt)."]
     for seed in (2, 3):
-        for name, model in archs.items():
+        for name, model in ARCHS.items():
             e1.append(line(f"{name}_s{seed}", f"model={model}", COMMON, f"seed={seed}"))
     (JOBS / "e1_seeds.txt").write_text("\n".join(e1) + "\n")
 
-    for f in ("e3_resolution.txt", "e4_data.txt", "e1_seeds.txt"):
+    # E1 tuning: the same 4-point grid for every encoder (75 epochs, seed 1501).
+    tune = ["# E1 equal-budget tuning: frame rate x SpecAugment per encoder, 75 epochs.",
+            "# TDS/BiLSTM SpecAugment-on points are the E3 hop16/hop32 runs."]
+    for arch, model in ARCHS.items():
+        for cfg, hop, spec_on in TUNE_CONFIGS:
+            if tune_source(arch, cfg).startswith("logs/e1_tune/"):
+                tune.append(line(f"{arch}_{cfg}", f"model={model}", COMMON, ep, "seed=1501",
+                                 *tune_overrides(arch, hop, spec_on)))
+    (JOBS / "e1_tune.txt").write_text("\n".join(tune) + "\n")
+
+    # Learnable filterbank front end (raw EMG), compared with the E3 hop16 references.
+    fe = ["# Front end: learnable filterbank on raw EMG (STFT or random init), 75 epochs."]
+    for seed in (1501, 2):
+        fe.append(line(f"tds_learnfb_stft_s{seed}", MODELS["tds"], COMMON, ep, f"seed={seed}",
+                       "module.gpu_frontend.learnable_filterbank=stft"))
+        fe.append(line(f"bilstm_learnfb_stft_s{seed}", MODELS["bilstm"], COMMON, ep, f"seed={seed}",
+                       "module.gpu_frontend.learnable_filterbank=stft"))
+        fe.append(line(f"bilstm_learnfb_random_s{seed}", MODELS["bilstm"], COMMON, ep, f"seed={seed}",
+                       "module.gpu_frontend.learnable_filterbank=random"))
+    (JOBS / "frontend.txt").write_text("\n".join(fe) + "\n")
+
+    for f in ("e3_resolution.txt", "e4_data.txt", "e1_seeds.txt", "e1_tune.txt", "frontend.txt"):
         n = sum(1 for l in (JOBS / f).read_text().splitlines() if l and not l.startswith("#"))
         print(f"jobs/{f}: {n} runs")
 

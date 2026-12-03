@@ -25,6 +25,7 @@ from emg2qwerty.metrics import CharacterErrorRates
 from emg2qwerty.modules import (
     BatchLogSpectrogram,
     BatchSpecAugment,
+    LearnableFilterbank,
     MultiBandRotationInvariantMLP,
     SpectrogramNorm,
     TDSConvEncoder,
@@ -315,9 +316,15 @@ class SEMGEncoderCTCModule(pl.LightningModule):
         # (T, N, bands, C) and the log-spectrogram / SpecAugment run here.
         self.logspec = self.specaug = None
         if gpu_frontend is not None:
-            self.logspec = BatchLogSpectrogram(
-                gpu_frontend["n_fft"], gpu_frontend["hop_length"]
-            )
+            filterbank = gpu_frontend.get("learnable_filterbank")
+            if filterbank:  # "stft" or "random" initialization
+                self.logspec = LearnableFilterbank(
+                    gpu_frontend["n_fft"], gpu_frontend["hop_length"], init=filterbank
+                )
+            else:
+                self.logspec = BatchLogSpectrogram(
+                    gpu_frontend["n_fft"], gpu_frontend["hop_length"]
+                )
             if gpu_frontend.get("specaug") is not None:
                 self.specaug = BatchSpecAugment(**gpu_frontend["specaug"])
 

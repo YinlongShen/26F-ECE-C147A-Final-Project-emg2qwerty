@@ -159,6 +159,34 @@ def test_gpu_lowpass_only_removes_high_band() -> None:
     assert spec[:, 3].mean() > spec[:, 19].mean() + 3  # 100 Hz kept, 600 Hz removed
 
 
+def test_learnable_filterbank_starts_at_stft() -> None:
+    from emg2qwerty.modules import BatchLogSpectrogram, LearnableFilterbank
+
+    torch.manual_seed(0)
+    x = torch.randn(30001, 2, 2, 16) * 30
+    lengths = torch.tensor([30001, 25000], dtype=torch.int32)
+    ref, ref_len = BatchLogSpectrogram(64, 16)(x, lengths)
+    fb = LearnableFilterbank(64, 16, init="stft")
+    out, out_len = fb(x, lengths)
+    assert torch.equal(ref_len, out_len) and out.shape == ref.shape
+    assert torch.allclose(out, ref, atol=2e-3)
+    fb.MAX_CHUNK_SAMPLES = 4000  # chunked path, same result
+    assert torch.allclose(fb(x, lengths)[0], out, atol=1e-5)
+    out.sum().backward()
+    assert fb.weight.grad is not None and fb.weight.grad.abs().sum() > 0
+
+
+def test_learnable_filterbank_module() -> None:
+    gpu = OmegaConf.create({"n_fft": 64, "hop_length": 16, "learnable_filterbank": "random",
+                            "specaug": {"n_time_masks": 3, "time_mask_param": 25,
+                                        "n_freq_masks": 2, "freq_mask_param": 4}})
+    module = make("tds", gpu_frontend=gpu)
+    assert any(n.startswith("logspec.weight") for n, _ in module.named_parameters())
+    raw = torch.randn(10000, 2, 2, 16)
+    em, em_len = module(raw, torch.tensor([10000, 9000], dtype=torch.int32))
+    assert em.shape[1] == 2 and int(em_len[0]) == (10000 - 64) // 16 + 1 - 4 * 31
+
+
 def test_tds_generic_matches_baseline() -> None:
     torch.manual_seed(0)
     base = TDSConvCTCModule(
