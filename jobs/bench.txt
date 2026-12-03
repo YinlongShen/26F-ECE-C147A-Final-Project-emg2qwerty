@@ -1,0 +1,3 @@
+# Throughput check of the GPU front end (transforms=gpu): 6 short epochs each, run 2 at a time.
+gpu_tds    | model=tds_generic transforms=gpu trainer.max_epochs=6 +trainer.limit_train_batches=120 +trainer.limit_val_batches=5 num_workers=6
+gpu_bilstm | model=bilstm_ctc  transforms=gpu trainer.max_epochs=6 +trainer.limit_train_batches=120 +trainer.limit_val_batches=5 num_workers=6

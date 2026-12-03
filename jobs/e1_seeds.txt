@@ -1,0 +1,15 @@
+# E1 main table, seeds 2 and 3 (seed 1501 is jobs/arch.txt).
+tds_s2                       | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+bilstm_s2                    | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+bigru_s2                     | model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+tds_bilstm_s2                | model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+lstm_causal_s2               | model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+conformer_s2                 | model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+transformer_s2               | model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+tds_s3                       | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+bilstm_s3                    | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+bigru_s3                     | model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+tds_bilstm_s3                | model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+lstm_causal_s3               | model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+conformer_s3                 | model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+transformer_s3               | model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3

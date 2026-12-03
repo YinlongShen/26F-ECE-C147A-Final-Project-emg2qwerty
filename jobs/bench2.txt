@@ -1,0 +1,4 @@
+# fp32 vs fp16 (mixed precision) throughput with the GPU front end, one job at a time.
+tds_fp32    | model=tds_generic transforms=gpu trainer.max_epochs=3 +trainer.limit_train_batches=120 +trainer.limit_val_batches=5 num_workers=8
+tds_fp16    | model=tds_generic transforms=gpu trainer.max_epochs=3 +trainer.limit_train_batches=120 +trainer.limit_val_batches=5 num_workers=8 +trainer.precision=16
+bilstm_fp16 | model=bilstm_ctc  transforms=gpu trainer.max_epochs=3 +trainer.limit_train_batches=120 +trainer.limit_val_batches=5 num_workers=8 +trainer.precision=16

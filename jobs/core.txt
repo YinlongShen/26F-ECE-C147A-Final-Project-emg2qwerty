@@ -1,0 +1,4 @@
+# Full-budget reference runs (150 epochs, default recipe, seed 1501).
+# tds_generic == the course baseline (verified numerically identical) but also saves test emissions.
+tds_baseline | model=tds_generic num_workers=6
+bilstm       | model=bilstm_ctc  num_workers=6

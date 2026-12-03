@@ -1,0 +1,1 @@
+bilstm_hop8_recheck           | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=1 seed=1501 module.gpu_frontend.hop_length=8 module.context_frames=[224,24] module.gpu_frontend.specaug.time_mask_param=50 +trainer.limit_train_batches=5 +trainer.limit_val_batches=2

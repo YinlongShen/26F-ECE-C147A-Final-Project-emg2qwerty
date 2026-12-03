@@ -1,0 +1,8 @@
+# Pipeline check: 30 train batches, 10 val batches, then val-as-test and test on full sessions.
+tds_base    | model=tds_conv_ctc    trainer.max_epochs=1 +trainer.limit_train_batches=30 +trainer.limit_val_batches=10
+tds_generic | model=tds_generic     trainer.max_epochs=1 +trainer.limit_train_batches=30 +trainer.limit_val_batches=10
+bilstm      | model=bilstm_ctc      trainer.max_epochs=1 +trainer.limit_train_batches=30 +trainer.limit_val_batches=10
+bilstm_chunk| model=bilstm_ctc      trainer.max_epochs=1 +trainer.limit_train_batches=30 +trainer.limit_val_batches=10 module.test_chunk_frames=500
+hybrid      | model=tds_bilstm_ctc  trainer.max_epochs=1 +trainer.limit_train_batches=30 +trainer.limit_val_batches=10
+transformer | model=transformer_ctc trainer.max_epochs=1 +trainer.limit_train_batches=30 +trainer.limit_val_batches=10
+conformer   | model=conformer_ctc   trainer.max_epochs=1 +trainer.limit_train_batches=30 +trainer.limit_val_batches=10

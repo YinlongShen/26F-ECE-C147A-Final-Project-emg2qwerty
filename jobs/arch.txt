@@ -1,0 +1,13 @@
+# (a) Architecture comparison: same front end, recipe and budget for every encoder.
+# Adam 1e-3, 10-epoch warmup + cosine, 150 epochs, batch 32, seed 1501,
+# GPU log-spectrogram + SpecAugment, mixed precision. Test = whole session
+# (Transformer/Conformer: 4 s chunks). Chunked re-evaluation of RNNs is a separate eval pass.
+tds          | model=tds_generic     transforms=gpu +trainer.precision=16 num_workers=8
+bilstm       | model=bilstm_ctc      transforms=gpu +trainer.precision=16 num_workers=8
+bigru        | model=bigru_ctc       transforms=gpu +trainer.precision=16 num_workers=8
+tds_bilstm   | model=tds_bilstm_ctc  transforms=gpu +trainer.precision=16 num_workers=8
+lstm_causal  | model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8
+conformer    | model=conformer_ctc   transforms=gpu +trainer.precision=16 num_workers=8
+transformer  | model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8
+# Faithful course baseline (original CPU feature pipeline, fp32), resumed from epoch 9.
+tds_faithful | model=tds_generic num_workers=8
