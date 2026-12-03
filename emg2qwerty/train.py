@@ -110,7 +110,8 @@ def main(config: DictConfig):
 
     if config.train:
         # Check if a past checkpoint exists to resume training from
-        checkpoint_dir = Path.cwd().joinpath("checkpoints")
+        # (in the run dir: Hydra does not chdir into it, so not Path.cwd())
+        checkpoint_dir = Path(HydraConfig.get().runtime.output_dir) / "checkpoints"
         resume_from_checkpoint = utils.get_last_checkpoint(checkpoint_dir)
         if resume_from_checkpoint is not None:
             log.info(f"Resuming training from checkpoint {resume_from_checkpoint}")
@@ -149,10 +150,12 @@ def main(config: DictConfig):
         "val_metrics": val_metrics,
         "valfull_metrics": valfull_metrics,
         "test_metrics": test_metrics,
-        "best_checkpoint": trainer.checkpoint_callback.best_model_path,
+        "best_checkpoint": (
+            trainer.checkpoint_callback.best_model_path if config.train else config.checkpoint
+        ),
         "num_params": sum(p.numel() for p in module.parameters()),
         "train_seconds": time.time() - start_time,
-        "epochs_trained": trainer.current_epoch,
+        "epochs_trained": trainer.current_epoch if config.train else None,
         "overrides": list(HydraConfig.get().overrides.task),
     }
     pprint.pprint(results, sort_dicts=False)
