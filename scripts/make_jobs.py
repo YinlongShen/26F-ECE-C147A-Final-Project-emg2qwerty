@@ -120,15 +120,17 @@ def main() -> None:
 
     # E4: data efficiency at a fixed number of gradient steps.
     rng = random.Random(0)
+    # Learning curves also for the Transformer: does it gain more from data?
+    e4_models = {**MODELS, "transformer": "model=transformer_ctc"}
     e4 = ["# E4 data efficiency: fixed gradient steps (= 75 epochs on 16 sessions)."]
     for k in (1, 2, 4, 8):
         for r in range(3):
             subset = sorted(rng.sample(range(16), k))
-            for m, model in MODELS.items():
+            for m, model in e4_models.items():
                 e4.append(line(f"{m}_n{k}_r{r}", model, COMMON, "seed=1501",
                                f"train_session_subset=[{','.join(map(str, subset))}]",
                                *fixed_steps_overrides(k)))
-    for m, model in MODELS.items():
+    for m, model in e4_models.items():
         e4.append(line(f"{m}_n16", model, COMMON, "seed=1501", *fixed_steps_overrides(16)))
     groups = {
         "july6": JULY,
