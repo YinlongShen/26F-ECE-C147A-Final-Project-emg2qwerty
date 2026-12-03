@@ -30,16 +30,16 @@ def main() -> None:
     table, final = {}, ["# E1 final: each encoder's val-selected tuning config, 150 epochs x 3 seeds."]
     for arch, model in ARCHS.items():
         rows = []
-        for cfg, hop, spec_on in TUNE_CONFIGS:
+        for cfg, *_ in TUNE_CONFIGS:
             cer = valfull_cer(REPO / tune_source(arch, cfg))
             rows.append({"config": cfg, "valfull_CER": cer, "source": tune_source(arch, cfg)})
         done = [r for r in rows if r["valfull_CER"] is not None]
         best = min(done, key=lambda r: r["valfull_CER"]) if done else {"config": "125hz_specon"}
         table[arch] = {"candidates": rows, "selected": best["config"]}
-        _, hop, spec_on = next(c for c in TUNE_CONFIGS if c[0] == best["config"])
+        _, *params = next(c for c in TUNE_CONFIGS if c[0] == best["config"])
         for seed in (1501, 2, 3):
             final.append(line(f"{arch}_tuned_s{seed}", f"model={model}", COMMON, f"seed={seed}",
-                              *tune_overrides(arch, hop, spec_on)))
+                              *tune_overrides(arch, *params)))
         print(f"{arch:12s} -> {best['config']:14s} " + "  ".join(
             f"{r['config']}={r['valfull_CER'] if r['valfull_CER'] is None else round(r['valfull_CER'], 2)}"
             for r in rows))
