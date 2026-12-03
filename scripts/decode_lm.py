@@ -116,8 +116,8 @@ def decode_items(args: tuple) -> dict[str, Any]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir", type=Path)
-    ap.add_argument("--weights", default="0.5,1,1.5,2,3")
-    ap.add_argument("--bonuses", default="0,1,2,3")
+    ap.add_argument("--weights", default="1,1.5,2,2.5,3")
+    ap.add_argument("--bonuses", default="1,2,3,4,5")
     ap.add_argument("--beam", type=int, default=50)
     ap.add_argument("--token-min-logp", type=float, default=-8.0)
     ap.add_argument("--workers", type=int, default=4)
