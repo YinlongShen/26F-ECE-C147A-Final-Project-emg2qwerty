@@ -146,6 +146,17 @@ def test_gpu_resample_keeps_frame_grid(fs: int, n_fft: int, hop: int) -> None:
     assert torch.equal(em_len.long(), expected - 112 - 12)
 
 
+def test_resampled_lengths_no_int32_overflow() -> None:
+    # A whole test session is ~2.4M samples; 2.4M * 1000 exceeds int32.
+    n = 2_400_011
+    lengths = torch.tensor([n], dtype=torch.int32)
+    for fs in (1000, 500, 250):
+        assert int(SEMGEncoderCTCModule._resampled_lengths(lengths, fs)[0]) == -(-n * fs // 2000)
+    gpu = OmegaConf.create({"n_fft": 32, "hop_length": 8, "resample_freq": 1000})
+    module = make("bilstm", gpu_frontend=gpu, in_features=16 * 17)
+    assert int(module.num_frames(lengths)[0]) == (-(-n // 2) - 32) // 8 + 1
+
+
 def test_gpu_lowpass_only_removes_high_band() -> None:
     gpu = OmegaConf.create({"n_fft": 64, "hop_length": 16, "resample_freq": 500, "lowpass_only": True})
     module = make("bilstm", gpu_frontend=gpu)

@@ -394,8 +394,14 @@ class SEMGEncoderCTCModule(pl.LightningModule):
         if lowpass_only:
             y = torchaudio.functional.resample(y, fs, self.RAW_FREQ)[..., :T]
             return y.movedim(-1, 0).contiguous(), lengths
-        new_lengths = torch.div(lengths * fs + self.RAW_FREQ - 1, self.RAW_FREQ, rounding_mode="floor")
+        new_lengths = self._resampled_lengths(lengths, fs)
         return y.movedim(-1, 0).contiguous(), new_lengths.to(lengths.dtype)
+
+    @classmethod
+    def _resampled_lengths(cls, lengths: torch.Tensor, fs: int) -> torch.Tensor:
+        """ceil(lengths * fs / RAW_FREQ), computed in int64: lengths are int32 and a
+        whole session (~2.4M samples) times fs overflows int32 at fs >= 1000."""
+        return torch.div(lengths.long() * fs + cls.RAW_FREQ - 1, cls.RAW_FREQ, rounding_mode="floor")
 
     def forward(
         self,
@@ -457,9 +463,7 @@ class SEMGEncoderCTCModule(pl.LightningModule):
         cfg = self.hparams.gpu_frontend
         fs = cfg.get("resample_freq")
         if fs and int(fs) != self.RAW_FREQ and not cfg.get("lowpass_only"):
-            input_lengths = torch.div(
-                input_lengths * int(fs) + self.RAW_FREQ - 1, self.RAW_FREQ, rounding_mode="floor"
-            )
+            input_lengths = self._resampled_lengths(input_lengths, int(fs)).to(input_lengths.dtype)
         n_fft, hop = self.logspec.n_fft, self.logspec.hop_length
         return torch.div(input_lengths - n_fft, hop, rounding_mode="floor") + 1
 
