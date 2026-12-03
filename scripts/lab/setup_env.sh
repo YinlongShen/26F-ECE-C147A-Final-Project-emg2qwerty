@@ -28,9 +28,10 @@ TORCH_PINS=("torch==2.3.0" "torchaudio==2.3.0" "torchvision==0.18.0")
   "python-levenshtein>=0.25.0" "unidecode==1.3.8" "nltk==3.8.1" "click==8.1.7" \
   "pytest==7.4.4" tensorboard matplotlib
 
-# KenLM python bindings are only needed for beam search with the character LM.
+# KenLM python bindings: required (emg2qwerty/decoder.py imports kenlm). The build
+# needs a C++ compiler and the Python headers (python3-dev).
 "${PIP[@]}" install https://github.com/kpu/kenlm/archive/master.zip \
-  || echo "WARN: kenlm build failed; greedy decoding still works"
+  || echo "ERROR: kenlm build failed; install python3-dev and a C++ compiler, then rerun"
 
 "${PIP[@]}" install --no-deps -e "$REPO"
 
