@@ -78,6 +78,8 @@ def retest(run: Path, python: str) -> None:
             shutil.rmtree(run / name, ignore_errors=True)
             shutil.move(str(out / name), str(run / name))
     (run / "results.json").write_text(json.dumps(results, indent=2))
+    # Keep the raw eval record out of logs/**/results.json globs.
+    (out / "results.json").rename(out / "eval_results.json")
     test_cer = results["test_metrics"][0].get("test/CER")
     print(f"{run.name}: test CER {test_cer:.3f} ({results['retest']['eval_seconds']:.0f} s)", flush=True)
 
