@@ -156,6 +156,14 @@ def main(config: DictConfig):
         "num_params": sum(p.numel() for p in module.parameters()),
         "train_seconds": time.time() - start_time,
         "epochs_trained": trainer.current_epoch if config.train else None,
+        # Actual optimizer steps and amount of training data, so runs on session
+        # subsets can be compared at equal steps / plotted against minutes of data.
+        "optimizer_steps": trainer.global_step if config.train else None,
+        "train_windows": len(datamodule.train_dataset) if config.train else None,
+        "train_minutes": (
+            sum(d.session_length for d in datamodule.train_dataset.datasets) / 2000 / 60
+            if config.train else None
+        ),
         "overrides": list(HydraConfig.get().overrides.task),
     }
     pprint.pprint(results, sort_dicts=False)

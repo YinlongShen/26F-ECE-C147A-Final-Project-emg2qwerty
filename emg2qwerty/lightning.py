@@ -368,7 +368,10 @@ class SEMGEncoderCTCModule(pl.LightningModule):
         Optional ``gpu_frontend.resample_freq`` resamples the 2 kHz input
         (anti-aliased windowed sinc) before the spectrogram; with
         ``lowpass_only`` the signal is resampled back to 2 kHz instead, which
-        removes the same band but keeps the input size (bandwidth control)."""
+        removes the same band but keeps the input size (bandwidth control).
+        ``keep_bins`` keeps only the lowest frequency bins of the spectrogram
+        (no resampling): with n_fft 64 at 2 kHz, 17 bins are the same 0-500 Hz
+        bins, 31.25 Hz apart, as the 1 kHz front end (n_fft 32)."""
         if self.logspec is None:
             return inputs, input_lengths
         cfg = self.hparams.gpu_frontend
@@ -378,6 +381,9 @@ class SEMGEncoderCTCModule(pl.LightningModule):
             if fs and int(fs) != self.RAW_FREQ:
                 x, lengths = self._resample(x, lengths, int(fs), bool(cfg.get("lowpass_only")))
             x, lengths = self.logspec(x, lengths)
+            keep_bins = cfg.get("keep_bins")
+            if keep_bins:  # band-cut control: drop the upper frequency bins
+                x = x[..., : int(keep_bins)].contiguous()
             if self.specaug is not None:
                 x = self.specaug(x, lengths)
         return x, lengths

@@ -12,7 +12,10 @@ import random
 JOBS = Path(__file__).resolve().parents[1] / "jobs"
 COMMON = "transforms=gpu +trainer.precision=16 num_workers=8"
 ABLATION_EPOCHS = 75  # reduced, equal budget for every point of a sweep
-STEPS_PER_EPOCH_16 = 16  # sessions in the full training set
+BATCH_SIZE = 32
+# 4 s training windows per session, in the order of dataset.train of
+# config/user/single_user.yaml (session lengths differ: 14.5 to 19.8 minutes).
+TRAIN_WINDOWS = [240, 272, 223, 227, 226, 223, 260, 297, 234, 219, 254, 234, 224, 218, 266, 218]
 
 # Indices into dataset.train of config/user/single_user.yaml.
 JUNE = [0, 1, 2, 6, 7, 8, 10, 11, 12, 14]
@@ -108,10 +111,18 @@ def tune_source(arch: str, cfg: str) -> str:
     return f"logs/e1_tune/{arch}_{cfg}"
 
 
-def fixed_steps_overrides(n_sessions: int) -> list[str]:
-    """Same number of gradient steps as ABLATION_EPOCHS on all 16 sessions."""
-    f = STEPS_PER_EPOCH_16 / n_sessions
-    return [f"trainer.max_epochs={round(ABLATION_EPOCHS * f)}",
+def steps_per_epoch(subset: list[int]) -> int:
+    return -(-sum(TRAIN_WINDOWS[i] for i in subset) // BATCH_SIZE)
+
+
+def fixed_steps_overrides(subset: list[int]) -> list[str]:
+    """As close as whole epochs allow to the optimizer steps of ABLATION_EPOCHS
+    on all 16 sessions (75 x 120 = 9000), from the subset's actual number of
+    windows; warm-up and validation interval scale with the epoch count."""
+    target = ABLATION_EPOCHS * steps_per_epoch(list(range(len(TRAIN_WINDOWS))))
+    epochs = round(target / steps_per_epoch(subset))
+    f = epochs / ABLATION_EPOCHS
+    return [f"trainer.max_epochs={epochs}",
             f"lr_scheduler.scheduler.warmup_epochs={round(10 * f)}",
             f"+trainer.check_val_every_n_epoch={max(1, round(f))}"]
 
@@ -134,6 +145,14 @@ def main() -> None:
             if seed == 1501:
                 e3.append(line(f"bilstm_lowpass{fs}_s{seed}", MODELS["bilstm"], COMMON, ep,
                                f"seed={seed}", *sample_rate_overrides(fs, lowpass_only=True)))
+    # Band-cut control for the sampling-rate result: 2 kHz input, no resampling,
+    # only the 17 lowest spectrogram bins (the same 0-500 Hz bins as the 1 kHz
+    # front end), same input size and frequency mask as the fs1000 runs.
+    for seed in (1501, 2):
+        for m, model in MODELS.items():
+            e3.append(line(f"{m}_bins17_s{seed}", model, COMMON, ep, f"seed={seed}",
+                           "module.gpu_frontend.keep_bins=17", "module.in_features=272",
+                           "module.gpu_frontend.specaug.freq_mask_param=2"))
     # Mechanism check for the full-session RNN failures reported by earlier
     # teams: no context trimming before the CTC loss.
     e3.append(line("bilstm_notrim_s1501", MODELS["bilstm"], COMMON, ep, "seed=1501",
@@ -144,16 +163,18 @@ def main() -> None:
     rng = random.Random(0)
     # Learning curves also for the Transformer: does it gain more from data?
     e4_models = {**MODELS, "transformer": "model=transformer_ctc"}
-    e4 = ["# E4 data efficiency: fixed gradient steps (= 75 epochs on 16 sessions)."]
+    e4 = ["# E4 data efficiency: ~9000 optimizer steps for every subset (= 75 epochs on 16",
+          "# sessions), epochs computed from each subset's actual number of windows."]
     for k in (1, 2, 4, 8):
         for r in range(3):
             subset = sorted(rng.sample(range(16), k))
             for m, model in e4_models.items():
                 e4.append(line(f"{m}_n{k}_r{r}", model, COMMON, "seed=1501",
                                f"train_session_subset=[{','.join(map(str, subset))}]",
-                               *fixed_steps_overrides(k)))
+                               *fixed_steps_overrides(subset)))
     for m, model in e4_models.items():
-        e4.append(line(f"{m}_n16", model, COMMON, "seed=1501", *fixed_steps_overrides(16)))
+        e4.append(line(f"{m}_n16", model, COMMON, "seed=1501",
+                       *fixed_steps_overrides(list(range(16)))))
     groups = {
         "july6": JULY,
         "june6_notestday": [0, 2, 6, 8, 12, 14],
@@ -164,7 +185,7 @@ def main() -> None:
         for g, subset in groups.items():
             e4.append(line(f"bilstm_{g}_s{seed}", MODELS["bilstm"], COMMON, f"seed={seed}",
                            f"train_session_subset=[{','.join(map(str, subset))}]",
-                           *fixed_steps_overrides(len(subset))))
+                           *fixed_steps_overrides(subset)))
     (JOBS / "e4_data.txt").write_text("\n".join(e4) + "\n")
 
     # E1 seeds 2 and 3 for the main table (150 epochs, default recipe).

@@ -8,8 +8,15 @@ configs, logs and stdout); its test_outputs/ and valfull_outputs/ then replace
 the run's. The training record (overrides, epochs, approximate training time)
 is kept in results.json, plus a "retest" entry saying what was redone.
 
+With --tag NAME the run's own results and outputs are left alone: the evaluation
+stays in <run>/eval_NAME/ and its metrics go to <run>/results_NAME.json. Use it
+with --chunk-seconds to evaluate under another inference protocol, e.g. encoding
+4 s chunks like the attention models do (frames per chunk follow from the run's
+own frame rate).
+
 Usage (lab machine, repo root):
     python scripts/lab/retest.py logs/e3_resolution/tds_fs1000_s1501 [...]
+    python scripts/lab/retest.py --tag chunk4s --chunk-seconds 4 logs/arch/bilstm [...]
 """
 from __future__ import annotations
 
@@ -44,17 +51,33 @@ def training_seconds(run: Path) -> float | None:
         return None
 
 
-def retest(run: Path, python: str) -> None:
+def frame_rate(overrides: list[str]) -> float:
+    """Frames per second of a run's front end, from its overrides (defaults:
+    2 kHz input, hop 16)."""
+    values = dict(o.lstrip("+").split("=", 1) for o in overrides if "=" in o)
+    fs = values.get("module.gpu_frontend.resample_freq", "2000")
+    if values.get("module.gpu_frontend.lowpass_only", "false").lower() == "true":
+        fs = "2000"
+    return float(fs) / float(values.get("module.gpu_frontend.hop_length", "16"))
+
+
+def retest(run: Path, python: str, tag: str | None = None,
+           chunk_seconds: float | None = None) -> None:
     run = run.resolve()
     ckpt = best_checkpoint(run)
     overrides = [
         o for o in OmegaConf.to_container(OmegaConf.load(run / "hydra_configs" / "overrides.yaml"))
         if not o.split("=", 1)[0].lstrip("+") in ("train", "checkpoint")
     ]
-    out = run / "retest"
+    eval_overrides = []
+    if chunk_seconds is not None:
+        eval_overrides.append(
+            f"module.test_chunk_frames={round(chunk_seconds * frame_rate(overrides))}")
+    out = run / (f"eval_{tag}" if tag else "retest")
     out.mkdir(exist_ok=True)
-    cmd = [python, "-m", "emg2qwerty.train", *overrides, "train=False",
-           f"checkpoint='{ckpt}'", f"hydra.run.dir={out}"]
+    cmd = [python, "-m", "emg2qwerty.train",
+           *(o for o in overrides if not o.startswith("module.test_chunk_frames=") or not eval_overrides),
+           *eval_overrides, "train=False", f"checkpoint='{ckpt}'", f"hydra.run.dir={out}"]
     (out / "command.txt").write_text(" ".join(cmd) + "\n")
     t0 = time.time()
     with open(out / "stdout.log", "a") as f:
@@ -71,26 +94,38 @@ def retest(run: Path, python: str) -> None:
         "epochs_trained": int(last["epoch"]) + 1,
         "overrides": overrides,
         "retest": {"date": dt.datetime.now().isoformat(timespec="seconds"),
-                   "revision": revision, "eval_seconds": round(time.time() - t0, 1)},
+                   "revision": revision, "eval_seconds": round(time.time() - t0, 1),
+                   "eval_overrides": eval_overrides},
     })
-    for name in ("valfull_outputs", "test_outputs"):
-        if (out / name).exists():
-            shutil.rmtree(run / name, ignore_errors=True)
-            shutil.move(str(out / name), str(run / name))
-    (run / "results.json").write_text(json.dumps(results, indent=2))
+    if tag:
+        (run / f"results_{tag}.json").write_text(json.dumps(results, indent=2))
+    else:
+        for name in ("valfull_outputs", "test_outputs"):
+            if (out / name).exists():
+                shutil.rmtree(run / name, ignore_errors=True)
+                shutil.move(str(out / name), str(run / name))
+        (run / "results.json").write_text(json.dumps(results, indent=2))
     # Keep the raw eval record out of logs/**/results.json globs.
     (out / "results.json").rename(out / "eval_results.json")
-    test_cer = results["test_metrics"][0].get("test/CER")
-    print(f"{run.name}: test CER {test_cer:.3f} ({results['retest']['eval_seconds']:.0f} s)", flush=True)
+    # Validation only: test numbers stay in the json until the val-based choices are frozen.
+    val_cer = results["valfull_metrics"][0].get("valfull/CER")
+    print(f"{run.name}{' [' + tag + ']' if tag else ''}: whole-session val CER {val_cer:.3f} "
+          f"({results['retest']['eval_seconds']:.0f} s)", flush=True)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="+", type=Path)
     ap.add_argument("--python", default=str(Path.home() / "ece147a/env/bin/python"))
+    ap.add_argument("--tag", default=None,
+                    help="write results_TAG.json and keep outputs in eval_TAG/ (run's own results untouched)")
+    ap.add_argument("--chunk-seconds", type=float, default=None,
+                    help="encode the test/val session in chunks of this many seconds (needs --tag)")
     args = ap.parse_args()
+    if args.chunk_seconds is not None and not args.tag:
+        ap.error("--chunk-seconds needs --tag, so the run's own results are not overwritten")
     for run in args.runs:
-        retest(run, args.python)
+        retest(run, args.python, args.tag, args.chunk_seconds)
 
 
 if __name__ == "__main__":

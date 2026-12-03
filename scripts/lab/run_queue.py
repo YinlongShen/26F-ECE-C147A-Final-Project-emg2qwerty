@@ -14,6 +14,7 @@ Usage (on the lab machine, from the repo root):
 from __future__ import annotations
 
 import argparse
+import re
 import shlex
 import shutil
 import subprocess
@@ -50,12 +51,16 @@ def main() -> None:
     ap.add_argument("jobfile", type=Path)
     ap.add_argument("--slots", type=int, default=2)
     ap.add_argument("--python", default=str(Path.home() / "ece147a/env/bin/python"))
+    ap.add_argument("--only", default=None, metavar="REGEX",
+                    help="run only the jobs whose name matches (re.search)")
     ap.add_argument("--min-free-mib", type=int, default=3000,
                     help="wait until the GPU has this much free memory before a launch")
     args = ap.parse_args()
 
     queue = args.jobfile.stem
     pending = parse_jobs(args.jobfile)
+    if args.only:
+        pending = [(n, o) for n, o in pending if re.search(args.only, n)]
     running: list[tuple[str, subprocess.Popen, float]] = []
 
     def log(msg: str) -> None:

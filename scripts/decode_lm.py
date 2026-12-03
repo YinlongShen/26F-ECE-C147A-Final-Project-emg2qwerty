@@ -16,17 +16,16 @@ from __future__ import annotations
 import argparse
 import itertools
 import json
-from collections import Counter
 from dataclasses import dataclass
 from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
 
-import Levenshtein
 import numpy as np
 
 from emg2qwerty.data import LabelData
 from emg2qwerty.decoder import BeamState, CTCBeamDecoder, logsumexp
+from emg2qwerty.metrics import model_error_counts
 
 REPO = Path(__file__).resolve().parents[1]
 LM_PATH = REPO / "models/lm/wikitext-103-6gram-charlm.bin"
@@ -76,9 +75,7 @@ class PrunedCTCBeamDecoder(CTCBeamDecoder):
         )
 
 
-def error_counts(prediction: str, target: str) -> dict[str, int]:
-    ops = Counter(op for op, _, _ in Levenshtein.editops(prediction, target))
-    return {"I": ops["insert"], "D": ops["delete"], "S": ops["replace"], "N": len(target)}
+error_counts = model_error_counts  # I/D named from the model's point of view
 
 
 def cer(counts: list[dict[str, int]]) -> float:

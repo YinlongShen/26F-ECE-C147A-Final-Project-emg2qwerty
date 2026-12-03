@@ -157,6 +157,20 @@ def test_resampled_lengths_no_int32_overflow() -> None:
     assert int(module.num_frames(lengths)[0]) == (-(-n // 2) - 32) // 8 + 1
 
 
+def test_gpu_keep_bins_is_the_low_band_of_the_full_spectrogram() -> None:
+    full = make("bilstm", gpu_frontend=OmegaConf.create({"n_fft": 64, "hop_length": 16}))
+    cut = make("bilstm", in_features=16 * 17,
+               gpu_frontend=OmegaConf.create({"n_fft": 64, "hop_length": 16, "keep_bins": 17}))
+    raw = torch.randn(10000, 2, 2, 16)
+    lengths = torch.tensor([10000, 9000], dtype=torch.int32)
+    f_full, n_full = full.featurize(raw, lengths)
+    f_cut, n_cut = cut.featurize(raw, lengths)
+    assert f_cut.shape[-1] == 17 and torch.equal(n_full, n_cut)
+    assert torch.equal(f_cut, f_full[..., :17])
+    em, em_len = cut(raw, lengths)
+    assert em.shape[-1] == charset().num_classes and torch.equal(em_len, n_cut - 112 - 12)
+
+
 def test_gpu_lowpass_only_removes_high_band() -> None:
     gpu = OmegaConf.create({"n_fft": 64, "hop_length": 16, "resample_freq": 500, "lowpass_only": True})
     module = make("bilstm", gpu_frontend=gpu)

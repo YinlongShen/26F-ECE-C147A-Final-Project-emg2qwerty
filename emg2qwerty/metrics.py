@@ -14,6 +14,17 @@ from torchmetrics import Metric
 from emg2qwerty.data import LabelData
 
 
+def model_error_counts(prediction: str, target: str) -> dict[str, int]:
+    """Edit errors of ``prediction`` against ``target``, named from the model's
+    point of view: ``I`` = keys the model emitted that are not in the target,
+    ``D`` = target keys the model missed, ``S`` = substitutions, ``N`` = target
+    length. (`Levenshtein.editops(prediction, target)` edits the prediction into
+    the target, so its "insert" is a model deletion and its "delete" a model
+    insertion.)"""
+    ops = Counter(op for op, _, _ in Levenshtein.editops(prediction, target))
+    return {"I": ops["delete"], "D": ops["insert"], "S": ops["replace"], "N": len(target)}
+
+
 class CharacterErrorRates(Metric):
     """Character-level error rates metrics based on Levenshtein edit-distance
     between the predicted and target sequences.
@@ -39,6 +50,11 @@ class CharacterErrorRates(Metric):
     def update(self, prediction: LabelData, target: LabelData) -> None:
         # Use Levenshtein.editops rather than Levenshtein.distance to
         # break down errors into insertions, deletions and substitutions.
+        # NOTE (kept as released, so logged metrics stay comparable across runs):
+        # the edits turn the prediction into the target, so "insert" is a key the
+        # model MISSED. ``IER`` is therefore the model's deletion rate and ``DER``
+        # its insertion rate; ``CER`` is unaffected. Use `model_error_counts`
+        # (and scripts/collect_results.py, which swaps them back) for analysis.
         editops = Levenshtein.editops(prediction.text, target.text)
         edits = Counter(op for op, _, _ in editops)
 
