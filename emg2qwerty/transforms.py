@@ -155,6 +155,46 @@ class TemporalAlignmentJitter:
 
 
 @dataclass
+class SelectElectrodes:
+    """Keeps a subset of bands and/or electrode channels of a raw EMG tensor of
+    shape (T, bands, C). Use after band rotation / temporal jitter so that the
+    rotation acts on the full electrode ring (i.e. simulates a band shift).
+
+    Args:
+        channels (list): Electrode indices to keep in every band (None = all).
+        bands (list): Band indices to keep, 0 = left, 1 = right (None = both).
+    """
+
+    channels: Sequence[int] | None = None
+    bands: Sequence[int] | None = None
+
+    def __call__(self, tensor: torch.Tensor) -> torch.Tensor:
+        if self.bands is not None:
+            tensor = tensor[:, list(self.bands)]
+        if self.channels is not None:
+            tensor = tensor[..., list(self.channels)]
+        return tensor
+
+
+@dataclass
+class Resample:
+    """Anti-aliased resampling of a raw EMG tensor of shape (T, ...) from
+    ``orig_freq`` to ``new_freq`` Hz (windowed-sinc low-pass + decimation).
+    Pair with a `LogSpectrogram` whose ``n_fft`` and ``hop_length`` are scaled
+    by ``new_freq / orig_freq`` to keep the 125 Hz frame rate."""
+
+    orig_freq: int = 2000
+    new_freq: int = 2000
+
+    def __call__(self, tensor: torch.Tensor) -> torch.Tensor:
+        if self.new_freq == self.orig_freq:
+            return tensor
+        x = tensor.movedim(0, -1)  # (..., T)
+        x = torchaudio.functional.resample(x, self.orig_freq, self.new_freq)
+        return x.movedim(-1, 0)
+
+
+@dataclass
 class LogSpectrogram:
     """Creates log10-scaled spectrogram from an EMG signal. In the case of
     multi-channeled signal, the channels are treated independently.

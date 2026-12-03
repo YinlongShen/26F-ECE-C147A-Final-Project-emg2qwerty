@@ -1,0 +1,62 @@
+# @package _global_
+# log_spectrogram.yaml plus electrode selection and resampling, for the channel
+# and sampling-rate ablations. With the defaults below it is identical to
+# log_spectrogram.yaml. Example (1 kHz):
+#   transforms=ablation resample.new_freq=1000 logspec.n_fft=32 logspec.hop_length=8
+#   specaug.freq_mask_param=2 module.in_features=272
+# Example (8 electrodes per band, every other one):
+#   transforms=ablation select.channels=[0,2,4,6,8,10,12,14]
+#   module.electrode_channels=8 module.in_features=264
+to_tensor:
+  _target_: emg2qwerty.transforms.ToTensor
+  fields: [emg_left, emg_right]
+
+band_rotation:
+  _target_: emg2qwerty.transforms.ForEach  # i.i.d rotation offset for each band
+  transform:
+    _target_: emg2qwerty.transforms.RandomBandRotation
+    offsets: [-1, 0, 1]
+
+temporal_jitter:
+  _target_: emg2qwerty.transforms.TemporalAlignmentJitter
+  max_offset: 120  # Max 60ms jitter for 2kHz EMG
+
+select:  # after rotation/jitter, so rotation still shifts the full electrode ring
+  _target_: emg2qwerty.transforms.SelectElectrodes
+  channels: null
+  bands: null
+
+resample:
+  _target_: emg2qwerty.transforms.Resample
+  orig_freq: 2000
+  new_freq: 2000
+
+logspec:
+  _target_: emg2qwerty.transforms.LogSpectrogram
+  n_fft: 64
+  hop_length: 16  # Downsamples from 2kHz to 125Hz
+
+specaug:
+  _target_: emg2qwerty.transforms.SpecAugment
+  n_time_masks: 3
+  time_mask_param: 25  # Max 200ms per time mask for 125Hz spectrogram
+  n_freq_masks: 2
+  freq_mask_param: 4
+
+transforms:
+  train:
+    - ${to_tensor}
+    - ${band_rotation}
+    - ${temporal_jitter}
+    - ${select}
+    - ${resample}
+    - ${logspec}
+    - ${specaug}
+
+  val:
+    - ${to_tensor}
+    - ${select}
+    - ${resample}
+    - ${logspec}
+
+  test: ${transforms.val}

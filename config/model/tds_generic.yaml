@@ -1,0 +1,16 @@
+# @package _global_
+module:
+  _target_: emg2qwerty.lightning.SEMGEncoderCTCModule
+  in_features: 528  # freq * channels = (n_fft // 2 + 1) * 16
+  mlp_features: [384]
+  context_frames: [112, 12]  # datamodule.padding (1800, 200) samples / hop 16, trimmed before CTC
+  test_chunk_frames: null  # null = decode whole test session at once; e.g. 500 = 4 s chunks
+  encoder:  # same TDS encoder as the baseline, inside the generic module
+    _target_: emg2qwerty.modules.TDSEncoder
+    block_channels: [24, 24, 24, 24]
+    kernel_width: 32
+
+datamodule:
+  _target_: emg2qwerty.lightning.WindowedEMGDataModule
+  window_length: 8000  # 4 sec windows for 2kHz EMG
+  padding: [1800, 200]  # 900ms past context, 100ms future context

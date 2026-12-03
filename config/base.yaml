@@ -13,6 +13,7 @@ batch_size: 32
 num_workers: 4  # Number of workers for dataloading
 train: True  # Whether to train or only run validation and test
 checkpoint: null  # Optional path to checkpoint file
+train_session_subset: null  # Optional list of indices into dataset.train
 monitor_metric: val/CER
 monitor_mode: min
 

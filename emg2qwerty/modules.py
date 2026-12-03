@@ -278,3 +278,298 @@ class TDSConvEncoder(nn.Module):
 
     def forward(self, inputs: torch.Tensor) -> torch.Tensor:
         return self.tds_conv_blocks(inputs)  # (T, N, num_features)
+
+
+# ---------------------------------------------------------------------------
+# On-GPU feature extraction (same math as transforms.LogSpectrogram /
+# transforms.SpecAugment, but batched on the model's device; the CPU versions
+# were the data-loading bottleneck).
+# ---------------------------------------------------------------------------
+
+
+class BatchLogSpectrogram(nn.Module):
+    """log10 power spectrogram of a padded raw batch (T, N, *channels), equal to
+    `transforms.LogSpectrogram` (torchaudio Spectrogram: periodic Hann window,
+    normalized=True, center=False) applied per item before padding. Frames past
+    each item's length are set to 0, as `WindowedEMGDataset.collate` pads them.
+
+    Returns (frames (F, N, *channels, freq), frame_lengths (N,))."""
+
+    def __init__(self, n_fft: int = 64, hop_length: int = 16) -> None:
+        super().__init__()
+        self.n_fft = n_fft
+        self.hop_length = hop_length
+        self.register_buffer("window", torch.hann_window(n_fft), persistent=False)
+
+    MAX_CHUNK_SAMPLES = 1 << 18  # bound peak memory for whole-session inputs
+
+    def _logspec(self, signals: torch.Tensor) -> torch.Tensor:
+        spec = torch.stft(
+            signals, self.n_fft, self.hop_length, window=self.window,
+            center=False, return_complex=True,
+        )  # (B, freq, F)
+        power = spec.real.pow(2) + spec.imag.pow(2)
+        return torch.log10(power / self.window.pow(2).sum() + 1e-6)
+
+    def forward(
+        self, inputs: torch.Tensor, lengths: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        T, N = inputs.shape[:2]
+        channels = inputs.shape[2:]
+        signals = inputs.reshape(T, -1).transpose(0, 1).float()  # (N * prod(ch), T)
+        if T <= self.MAX_CHUNK_SAMPLES:
+            logspec = self._logspec(signals)
+        else:
+            # Frames are independent, so compute them in hop-aligned time chunks.
+            step = (self.MAX_CHUNK_SAMPLES // self.hop_length) * self.hop_length
+            pieces = []
+            for s in range(0, T - self.n_fft + 1, step):
+                e = min(T, s + step + self.n_fft - self.hop_length)
+                pieces.append(self._logspec(signals[:, s:e]))
+            logspec = torch.cat(pieces, dim=-1)
+        freq, F = logspec.shape[-2:]
+        logspec = logspec.reshape(N, *channels, freq, F)
+        logspec = logspec.permute(-1, *range(0, len(channels) + 1), -2)  # (F, N, *ch, freq)
+
+        frame_lengths = torch.div(lengths - self.n_fft, self.hop_length, rounding_mode="floor") + 1
+        pad = torch.arange(F, device=inputs.device)[:, None] >= frame_lengths[None, :]
+        logspec = logspec.masked_fill(pad.view(F, N, *([1] * (len(channels) + 1))), 0.0)
+        return logspec.contiguous(), frame_lengths.to(lengths.dtype)
+
+
+class BatchSpecAugment(nn.Module):
+    """`transforms.SpecAugment` for a padded batch (F, N, *channels, freq), training only.
+    Per item, U{0..n} masks are drawn; each mask is i.i.d. per (item, channel group)
+    with torchaudio's `mask_along_axis_iid` sampling (time masks use the item's own
+    length)."""
+
+    def __init__(
+        self,
+        n_time_masks: int = 0,
+        time_mask_param: int = 0,
+        n_freq_masks: int = 0,
+        freq_mask_param: int = 0,
+        mask_value: float = 0.0,
+    ) -> None:
+        super().__init__()
+        self.n_time_masks = n_time_masks
+        self.time_mask_param = time_mask_param
+        self.n_freq_masks = n_freq_masks
+        self.freq_mask_param = freq_mask_param
+        self.mask_value = mask_value
+
+    def _masks(self, n_masks, param, size, axis_len, groups, device):
+        """Boolean mask (axis_len, *groups) covering the union of drawn masks."""
+        N = groups[0]
+        n_per_item = torch.randint(0, n_masks + 1, (N,), device=device)
+        n_per_item = n_per_item.view(N, *([1] * (len(groups) - 1)))
+        pos = torch.arange(axis_len, device=device).view(-1, *([1] * len(groups)))
+        union = torch.zeros((axis_len, *groups), dtype=torch.bool, device=device)
+        for m in range(n_masks):
+            value = torch.rand(groups, device=device) * param
+            min_value = torch.rand(groups, device=device) * (size - value)
+            start = min_value.long()
+            end = start + value.long()
+            hit = (pos >= start) & (pos < end) & (n_per_item > m)
+            union |= hit
+        return union
+
+    def forward(self, x: torch.Tensor, lengths: torch.Tensor) -> torch.Tensor:
+        if not self.training:
+            return x
+        F, N = x.shape[:2]
+        groups = (N, *x.shape[2:-1])
+        freq = x.shape[-1]
+        if self.n_time_masks > 0 and self.time_mask_param > 0:
+            size = lengths.view(N, *([1] * (len(groups) - 1))).float()
+            tmask = self._masks(self.n_time_masks, self.time_mask_param, size, F, groups, x.device)
+            x = x.masked_fill(tmask.unsqueeze(-1), self.mask_value)
+        if self.n_freq_masks > 0 and self.freq_mask_param > 0:
+            fmask = self._masks(self.n_freq_masks, self.freq_mask_param, float(freq), freq, groups, x.device)
+            x = x.masked_fill(fmask.movedim(0, -1).unsqueeze(0), self.mask_value)
+        return x
+
+
+# ---------------------------------------------------------------------------
+# Pluggable sequence encoders for `SEMGEncoderCTCModule`.
+#
+# Every encoder takes ``(inputs, lengths)`` with inputs of shape (T, N, C) and
+# returns ``(outputs, output_lengths)`` with outputs of shape (T', N, out_features).
+# ``shrinks_time = True`` means the encoder consumes context itself (valid
+# convolutions, T' < T); otherwise T' == T and the Lightning module trims the
+# padded context frames before computing the CTC loss.
+# ---------------------------------------------------------------------------
+
+
+def lengths_to_padding_mask(lengths: torch.Tensor, max_len: int) -> torch.Tensor:
+    """(N,) lengths -> (N, max_len) bool mask that is True on padded positions."""
+    steps = torch.arange(max_len, device=lengths.device)
+    return steps[None, :] >= lengths[:, None]
+
+
+class TDSEncoder(nn.Module):
+    """The baseline TDS-Conv encoder (valid convolutions, shrinks time by
+    ``len(block_channels) * (kernel_width - 1)`` frames)."""
+
+    shrinks_time = True
+
+    def __init__(
+        self,
+        num_features: int,
+        block_channels: Sequence[int] = (24, 24, 24, 24),
+        kernel_width: int = 32,
+    ) -> None:
+        super().__init__()
+        self.tds = TDSConvEncoder(num_features, block_channels, kernel_width)
+        self.out_features = num_features
+
+    def forward(
+        self, inputs: torch.Tensor, lengths: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        x = self.tds(inputs)
+        return x, lengths - (inputs.shape[0] - x.shape[0])
+
+
+class SameTDSConv2dBlock(TDSConv2dBlock):
+    """`TDSConv2dBlock` with symmetric zero padding so that T_out == T_in."""
+
+    def __init__(self, channels: int, width: int, kernel_width: int) -> None:
+        assert kernel_width % 2 == 1, "use an odd kernel for symmetric padding"
+        super().__init__(channels, width, kernel_width)
+        self.conv2d.padding = (0, kernel_width // 2)
+
+
+class RNNEncoder(nn.Module):
+    """Stacked (Bi)LSTM / (Bi)GRU over packed sequences, optionally preceded by
+    length-preserving TDS conv blocks (CNN+RNN hybrid when ``conv_blocks > 0``)."""
+
+    shrinks_time = False
+
+    def __init__(
+        self,
+        num_features: int,
+        hidden_size: int = 256,
+        num_layers: int = 3,
+        cell: str = "lstm",
+        bidirectional: bool = True,
+        dropout: float = 0.2,
+        conv_blocks: int = 0,
+        conv_channels: int = 24,
+        conv_kernel_width: int = 31,
+    ) -> None:
+        super().__init__()
+        convs: list[nn.Module] = []
+        for _ in range(conv_blocks):
+            convs += [
+                SameTDSConv2dBlock(
+                    conv_channels, num_features // conv_channels, conv_kernel_width
+                ),
+                TDSFullyConnectedBlock(num_features),
+            ]
+        self.convs = nn.Sequential(*convs)
+
+        rnn_cls = {"lstm": nn.LSTM, "gru": nn.GRU}[cell]
+        self.rnn = rnn_cls(
+            input_size=num_features,
+            hidden_size=hidden_size,
+            num_layers=num_layers,
+            dropout=dropout if num_layers > 1 else 0.0,
+            bidirectional=bidirectional,
+        )
+        self.dropout = nn.Dropout(dropout)
+        self.out_features = hidden_size * (2 if bidirectional else 1)
+
+    def forward(
+        self, inputs: torch.Tensor, lengths: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        x = self.convs(inputs)
+        packed = nn.utils.rnn.pack_padded_sequence(
+            x, lengths.cpu(), enforce_sorted=False
+        )
+        out, _ = self.rnn(packed)
+        out, _ = nn.utils.rnn.pad_packed_sequence(out, total_length=x.shape[0])
+        return self.dropout(out), lengths
+
+
+class SinusoidalPositionalEncoding(nn.Module):
+    def __init__(self, d_model: int, max_len: int = 20000) -> None:
+        super().__init__()
+        pos = torch.arange(max_len).unsqueeze(1)
+        div = torch.exp(torch.arange(0, d_model, 2) * (-torch.log(torch.tensor(1e4)) / d_model))
+        pe = torch.zeros(max_len, 1, d_model)
+        pe[:, 0, 0::2] = torch.sin(pos * div)
+        pe[:, 0, 1::2] = torch.cos(pos * div)
+        self.register_buffer("pe", pe, persistent=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:  # (T, N, d)
+        return x + self.pe[: x.shape[0]]
+
+
+class TransformerEncoder(nn.Module):
+    """Pre-LN Transformer encoder with sinusoidal positions and padding masks."""
+
+    shrinks_time = False
+
+    def __init__(
+        self,
+        num_features: int,
+        d_model: int = 256,
+        nhead: int = 4,
+        num_layers: int = 6,
+        dim_feedforward: int = 1024,
+        dropout: float = 0.1,
+    ) -> None:
+        super().__init__()
+        self.in_proj = nn.Linear(num_features, d_model)
+        self.pos = SinusoidalPositionalEncoding(d_model)
+        layer = nn.TransformerEncoderLayer(
+            d_model, nhead, dim_feedforward, dropout, norm_first=True
+        )
+        self.encoder = nn.TransformerEncoder(
+            layer, num_layers, norm=nn.LayerNorm(d_model), enable_nested_tensor=False
+        )
+        self.out_features = d_model
+
+    def forward(
+        self, inputs: torch.Tensor, lengths: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        x = self.pos(self.in_proj(inputs))
+        mask = lengths_to_padding_mask(lengths, x.shape[0])
+        return self.encoder(x, src_key_padding_mask=mask), lengths
+
+
+class ConformerEncoder(nn.Module):
+    """torchaudio Conformer (MHSA + depthwise conv module, no explicit positions)."""
+
+    shrinks_time = False
+
+    def __init__(
+        self,
+        num_features: int,
+        d_model: int = 256,
+        nhead: int = 4,
+        num_layers: int = 4,
+        ffn_dim: int = 1024,
+        conv_kernel_size: int = 31,
+        dropout: float = 0.1,
+    ) -> None:
+        super().__init__()
+        import torchaudio
+
+        self.in_proj = nn.Linear(num_features, d_model)
+        self.conformer = torchaudio.models.Conformer(
+            input_dim=d_model,
+            num_heads=nhead,
+            ffn_dim=ffn_dim,
+            num_layers=num_layers,
+            depthwise_conv_kernel_size=conv_kernel_size,
+            dropout=dropout,
+        )
+        self.out_features = d_model
+
+    def forward(
+        self, inputs: torch.Tensor, lengths: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        x = self.in_proj(inputs).transpose(0, 1)  # (N, T, d)
+        x, lengths = self.conformer(x, lengths)
+        return x.transpose(0, 1), lengths

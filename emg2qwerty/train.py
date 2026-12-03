@@ -4,15 +4,18 @@
 # This source code is licensed under the license found in the
 # LICENSE file in the root directory of this source tree.
 
+import json
 import logging
 import os
 import pprint
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 import hydra
 import pytorch_lightning as pl
+from hydra.core.hydra_config import HydraConfig
 from hydra.utils import get_original_cwd, instantiate
 from omegaconf import DictConfig, ListConfig, OmegaConf
 
@@ -26,6 +29,7 @@ log = logging.getLogger(__name__)
 @hydra.main(version_base=None, config_path="../config", config_name="base")
 def main(config: DictConfig):
     log.info(f"\nConfig:\n{OmegaConf.to_yaml(config)}")
+    start_time = time.time()
 
     # Add working dir to PYTHONPATH
     working_dir = get_original_cwd()
@@ -48,6 +52,14 @@ def main(config: DictConfig):
             Path(config.dataset.root).joinpath(f"{session}.hdf5")
             for session in sessions
         ]
+
+    # Optional subset of training sessions (indices into dataset.train), for the
+    # training-data efficiency experiments. Val/test sessions are never touched.
+    train_sessions = _full_session_paths(config.dataset.train)
+    subset = config.get("train_session_subset")
+    if subset is not None:
+        train_sessions = [train_sessions[i] for i in subset]
+        log.info(f"Training on {len(train_sessions)} sessions: {list(subset)}")
 
     # Helper to instantiate transforms
     def _build_transform(configs: Sequence[DictConfig]) -> Transform[Any, Any]:
@@ -77,7 +89,7 @@ def main(config: DictConfig):
         config.datamodule,
         batch_size=config.batch_size,
         num_workers=config.num_workers,
-        train_sessions=_full_session_paths(config.dataset.train),
+        train_sessions=train_sessions,
         val_sessions=_full_session_paths(config.dataset.val),
         test_sessions=_full_session_paths(config.dataset.test),
         train_transform=_build_transform(config.transforms.train),
@@ -111,17 +123,42 @@ def main(config: DictConfig):
             trainer.checkpoint_callback.best_model_path
         )
 
+    # Test-time chunking can be changed when re-evaluating a checkpoint.
+    if "test_chunk_frames" in module.hparams:
+        module.hparams.test_chunk_frames = config.module.get("test_chunk_frames")
+
     # Validate and test on the best checkpoint (if training), or on the
     # loaded `config.checkpoint` (otherwise)
     val_metrics = trainer.validate(module, datamodule)
+
+    # Also decode the val sessions exactly like the test sessions (whole session,
+    # or chunks for chunked models), so val and test use the same protocol.
+    test_sessions = datamodule.test_sessions
+    datamodule.test_sessions = datamodule.val_sessions
+    module.test_output_name = "valfull_outputs"
+    valfull_metrics = [
+        {k.replace("test/", "valfull/"): v for k, v in m.items()}
+        for m in trainer.test(module, datamodule)
+    ]
+    datamodule.test_sessions = test_sessions
+    module.test_output_name = "test_outputs"
+
     test_metrics = trainer.test(module, datamodule)
 
     results = {
         "val_metrics": val_metrics,
+        "valfull_metrics": valfull_metrics,
         "test_metrics": test_metrics,
         "best_checkpoint": trainer.checkpoint_callback.best_model_path,
+        "num_params": sum(p.numel() for p in module.parameters()),
+        "train_seconds": time.time() - start_time,
+        "epochs_trained": trainer.current_epoch,
+        "overrides": list(HydraConfig.get().overrides.task),
     }
     pprint.pprint(results, sort_dicts=False)
+    out_dir = Path(HydraConfig.get().runtime.output_dir)
+    with open(out_dir / "results.json", "w") as f:
+        json.dump(results, f, indent=2)
 
 
 if __name__ == "__main__":
