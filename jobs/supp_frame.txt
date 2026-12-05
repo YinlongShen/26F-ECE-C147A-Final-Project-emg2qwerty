@@ -1,0 +1,9 @@
+# Supplement A1: frame rate at 150 epochs, otherwise the default recipe.
+tds_hop32_s1501              | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12 module.encoder.kernel_width=17
+tds_hop32_s2                 | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12 module.encoder.kernel_width=17
+tds_hop32_s3                 | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12 module.encoder.kernel_width=17
+bilstm_hop32_s1501           | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+bilstm_hop32_s2              | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+bilstm_hop32_s3              | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+bilstm_hop8_s1501            | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=8 module.context_frames=[224,24] module.gpu_frontend.specaug.time_mask_param=50
+bilstm_hop8_s2               | model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.hop_length=8 module.context_frames=[224,24] module.gpu_frontend.specaug.time_mask_param=50

@@ -63,6 +63,24 @@ def test_chunked_forward_covers_sequence(encoder: str) -> None:
     assert em.shape[0] == T and int(em_len[0]) == T
 
 
+@pytest.mark.parametrize("encoder", ["bilstm", "transformer"])
+def test_chunked_forward_custom_context(encoder: str) -> None:
+    T = 1730
+    x = torch.randn(T, 1, 2, 16, FREQ)
+    n = torch.tensor([T], dtype=torch.int32)
+    default = make(encoder, test_chunk_frames=40)
+    custom = make(encoder, test_chunk_frames=40, test_chunk_context=[0, 0])
+    custom.load_state_dict(default.state_dict())
+    em_d, len_d = default.chunked_forward(x, n)
+    em_c, len_c = custom.chunked_forward(x, n)
+    assert em_c.shape[0] == T == int(len_c[0]) == int(len_d[0])
+    assert not torch.allclose(em_c, em_d)  # the context really changed
+    # Explicitly passing the training context reproduces the default.
+    same = make(encoder, test_chunk_frames=40, test_chunk_context=[112, 12])
+    same.load_state_dict(default.state_dict())
+    assert torch.allclose(same.chunked_forward(x, n)[0], em_d)
+
+
 def test_batch_logspec_matches_cpu_transform() -> None:
     from emg2qwerty.data import WindowedEMGDataset
     from emg2qwerty.modules import BatchLogSpectrogram

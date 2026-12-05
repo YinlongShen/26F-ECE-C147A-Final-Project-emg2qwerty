@@ -290,7 +290,10 @@ class SEMGEncoderCTCModule(pl.LightningModule):
     At test time a whole session is decoded at once. With ``test_chunk_frames``
     set (and a length-preserving encoder), the session is instead decoded in
     chunks of that many frames, each with the same left/right context as in
-    training, and the chunk outputs are concatenated.
+    training, and the chunk outputs are concatenated. ``test_chunk_context``
+    (left, right) overrides that context for chunked decoding only (training
+    and windowed validation keep ``context_frames``), e.g. to measure how much
+    context an encoder needs at inference.
     """
 
     def __init__(
@@ -306,6 +309,7 @@ class SEMGEncoderCTCModule(pl.LightningModule):
         rotation_offsets: Sequence[int] = (-1, 0, 1),
         context_frames: Sequence[int] = (112, 12),
         test_chunk_frames: int | None = None,
+        test_chunk_context: Sequence[int] | None = None,
         gpu_frontend: DictConfig | None = None,
         train_decode_every: int = 1,
     ) -> None:
@@ -450,7 +454,7 @@ class SEMGEncoderCTCModule(pl.LightningModule):
         assert inputs.shape[1] == 1 and not self.encoder.shrinks_time
         frames, frame_lengths = self.featurize(inputs, input_lengths)
         chunk = int(self.hparams.test_chunk_frames)
-        left, right = self.hparams.context_frames
+        left, right = self.hparams.get("test_chunk_context") or self.hparams.context_frames
         T = int(frame_lengths[0])
         pieces = []
         for start in range(0, T, chunk):

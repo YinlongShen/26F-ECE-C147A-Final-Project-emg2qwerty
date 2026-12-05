@@ -1,0 +1,5 @@
+# Supplement A2: TDS receptive field 2 s / 4 s (1 s = E3 tds_hop16), 75 epochs.
+tds_rf2s_s1501               | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.encoder.kernel_width=63 datamodule.padding=[3600,400]
+tds_rf4s_s1501               | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.encoder.kernel_width=125 datamodule.padding=[7200,800]
+tds_rf2s_s2                  | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.encoder.kernel_width=63 datamodule.padding=[3600,400]
+tds_rf4s_s2                  | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.encoder.kernel_width=125 datamodule.padding=[7200,800]

@@ -127,6 +127,7 @@ def main(config: DictConfig):
     # Test-time chunking can be changed when re-evaluating a checkpoint.
     if "test_chunk_frames" in module.hparams:
         module.hparams.test_chunk_frames = config.module.get("test_chunk_frames")
+        module.hparams.test_chunk_context = config.module.get("test_chunk_context")
 
     # Validate and test on the best checkpoint (if training), or on the
     # loaded `config.checkpoint` (otherwise)

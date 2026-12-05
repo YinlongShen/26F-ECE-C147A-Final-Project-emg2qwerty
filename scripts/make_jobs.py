@@ -216,7 +216,50 @@ def main() -> None:
                        "module.gpu_frontend.learnable_filterbank=random"))
     (JOBS / "frontend.txt").write_text("\n".join(fe) + "\n")
 
-    for f in ("e3_resolution.txt", "e4_data.txt", "e1_seeds.txt", "e1_tune.txt", "frontend.txt"):
+    # Supplementary experiments (added 2026-12-05 after the main queue).
+    # A2: does TDS lose to the BiLSTM because it only sees ~1 s? Widen the TDS
+    # receptive field (4 blocks of valid convs: 4 * (kernel - 1) + 1 frames at
+    # 125 Hz) from 1 s (kernel 32, the E3 tds_hop16 runs) to 2 s and 4 s; the
+    # window padding grows with it (0.9 / 0.1 split) so the outputs still cover
+    # the 4 s window.
+    rf = ["# Supplement A2: TDS receptive field 2 s / 4 s (1 s = E3 tds_hop16), 75 epochs."]
+    for seed in (1501, 2):
+        for name, kernel, padding in (("rf2s", 63, "[3600,400]"), ("rf4s", 125, "[7200,800]")):
+            rf.append(line(f"tds_{name}_s{seed}", MODELS["tds"], COMMON, ep, f"seed={seed}",
+                           f"module.encoder.kernel_width={kernel}", f"datamodule.padding={padding}"))
+    (JOBS / "supp_rf.txt").write_text("\n".join(rf) + "\n")
+
+    # A1: the frame-rate effect at the full 150-epoch budget (125 Hz = the
+    # default-recipe runs in arch/ and e1_seeds/): 62.5 Hz for TDS and BiLSTM,
+    # 3 seeds; 250 Hz for the BiLSTM, 2 seeds (TDS converges by 75 epochs).
+    fr = ["# Supplement A1: frame rate at 150 epochs, otherwise the default recipe."]
+    for m in ("tds", "bilstm"):
+        for seed in (1501, 2, 3):
+            fr.append(line(f"{m}_hop32_s{seed}", MODELS[m], COMMON, f"seed={seed}",
+                           *frame_rate_overrides(m, 32)))
+    for seed in (1501, 2):
+        fr.append(line(f"bilstm_hop8_s{seed}", MODELS["bilstm"], COMMON, f"seed={seed}",
+                       *frame_rate_overrides("bilstm", 8)))
+    (JOBS / "supp_frame.txt").write_text("\n".join(fr) + "\n")
+
+    # B1: same-day data at full scale. Leave two sessions out of the 16: the two
+    # recorded on the test day (1, 7), the two on the val day (2, 12), or two
+    # control pairs (0, 8: 2021-06-03; 4, 9: 2021-07-21). BiLSTM, default recipe,
+    # ~9000 optimizer steps like E4 (all 16 sessions, seed 1501 = e4_data/bilstm_n16).
+    days = ["# Supplement B1: leave-two-out by recording day, BiLSTM, ~9000 steps, 2 seeds."]
+    days.append(line("bilstm_all16_s2", MODELS["bilstm"], COMMON, "seed=2",
+                     *fixed_steps_overrides(list(range(16)))))
+    for name, drop in (("no_testday", (1, 7)), ("no_valday", (2, 12)),
+                       ("no_0603", (0, 8)), ("no_0721", (4, 9))):
+        subset = [i for i in range(16) if i not in drop]
+        for seed in (1501, 2):
+            days.append(line(f"bilstm_{name}_s{seed}", MODELS["bilstm"], COMMON, f"seed={seed}",
+                             f"train_session_subset=[{','.join(map(str, subset))}]",
+                             *fixed_steps_overrides(subset)))
+    (JOBS / "supp_days.txt").write_text("\n".join(days) + "\n")
+
+    for f in ("e3_resolution.txt", "e4_data.txt", "e1_seeds.txt", "e1_tune.txt", "frontend.txt",
+              "supp_rf.txt", "supp_frame.txt", "supp_days.txt"):
         n = sum(1 for l in (JOBS / f).read_text().splitlines() if l and not l.startswith("#"))
         print(f"jobs/{f}: {n} runs")
 
