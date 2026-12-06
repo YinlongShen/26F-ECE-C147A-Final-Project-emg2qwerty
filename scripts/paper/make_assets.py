@@ -44,6 +44,10 @@ MARKERS = {"bilstm": "o", "tds": "s", "bigru": "^", "tds_bilstm": "D", "conforme
 RECURRENT = ("bilstm", "bigru", "tds_bilstm", "lstm_causal")
 ATTENTION = ("conformer", "transformer")
 INK, INK2, GRID, LIGHT = "#191919", "#666666", "#e6e6e6", "#b3b3b3"
+# TDS receptive field 1 / 2 / 4 s at the default 150-epoch budget (seeds 1501 and 2)
+TDS_RF150 = {1: ["arch/tds", "e1_seeds/tds_s2"],
+             2: ["supp_rf150/tds_rf2s_s1501", "supp_rf150/tds_rf2s_s2"],
+             4: ["supp_rf150/tds_rf4s_s1501", "supp_rf150/tds_rf4s_s2"]}
 MISSING: list[str] = []
 
 plt.rcParams.update({
@@ -278,6 +282,12 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
     if same:
         ax.plot(list(same), [mean(v) for v in same.values()], color=COLORS["bilstm"], ls="--", lw=1.1,
                 marker="o", ms=3.4, mfc="white", mec=COLORS["bilstm"], mew=0.9, zorder=3)
+    # A2b check at the default 150-epoch budget (numbers only): TDS receptive field
+    # 1 s (default-recipe runs, seeds 1501 and 2), 2 s and 4 s
+    for w, run_list in TDS_RF150.items():
+        v = values(run_list)
+        if len(v) == len(run_list):
+            ctx[f"tds_rf150_{w}s"] = [round(x, 2) for x in v]
     style_log2(ax, windows, ["1", "2", "4", "8"])
     ax.set_ylim(10, 32)
     ax.set_xlim(0.85, 11)
@@ -617,6 +627,12 @@ def statistics(numbers: dict) -> None:
         b = [str(LOGS / f"{name}_s{s}") for s in (1501, 2)]
         if all(Path(x, "test_outputs/decodings.json").exists() for x in a + b):
             pairs[f"bilstm_ctx{w}s_vs_tds_rf{w}s_75ep"] = (a, b)
+    # the same at the default 150-epoch budget: default-recipe BiLSTM (seeds 1501, 2) vs A2b
+    for w, tds in TDS_RF150.items():
+        a = [str(LOGS / r / f"eval_ctx{w}s") for r in ("arch/bilstm", "e1_seeds/bilstm_s2")]
+        b = [str(LOGS / r) for r in tds]
+        if all(Path(x, "test_outputs/decodings.json").exists() for x in a + b):
+            pairs[f"bilstm_ctx{w}s_vs_tds_rf{w}s_150ep"] = (a, b)
     b250 = [str(LOGS / f"supp_frame/bilstm_hop8_s{s}/eval_chunk4s") for s in (1501, 2)]
     if all(Path(x, "test_outputs/decodings.json").exists() for x in b250):
         numbers["bilstm_250_150ep_4s"] = values([f"supp_frame/bilstm_hop8_s{s}" for s in (1501, 2)], "test", "_chunk4s")
