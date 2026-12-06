@@ -12,3 +12,5 @@
 12-05 15:56:12 start tds_hop32_s1501  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12 module.encoder.kernel_width=17
 12-05 16:13:13 end   tds_hop32_s1501  ok  17.0 min
 12-05 16:13:13 start tds_hop32_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12 module.encoder.kernel_width=17
+12-05 16:30:14 end   tds_hop32_s2  ok  17.0 min
+12-05 16:30:14 start tds_hop32_s3  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12 module.encoder.kernel_width=17
