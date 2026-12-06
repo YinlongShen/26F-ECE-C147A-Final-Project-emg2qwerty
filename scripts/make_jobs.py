@@ -229,6 +229,16 @@ def main() -> None:
                            f"module.encoder.kernel_width={kernel}", f"datamodule.padding={padding}"))
     (JOBS / "supp_rf.txt").write_text("\n".join(rf) + "\n")
 
+    # A2b (added 2026-12-05 late): the same receptive fields at the full 150-epoch
+    # default budget, so the context comparison also holds without the shorter
+    # budget (1 s = the default-recipe runs arch/tds and e1_seeds/tds_s2).
+    rf150 = ["# Supplement A2b: TDS receptive field 2 s / 4 s at 150 epochs (default recipe)."]
+    for seed in (1501, 2):
+        for name, kernel, padding in (("rf2s", 63, "[3600,400]"), ("rf4s", 125, "[7200,800]")):
+            rf150.append(line(f"tds_{name}_s{seed}", MODELS["tds"], COMMON, f"seed={seed}",
+                              f"module.encoder.kernel_width={kernel}", f"datamodule.padding={padding}"))
+    (JOBS / "supp_rf150.txt").write_text("\n".join(rf150) + "\n")
+
     # A1: the frame-rate effect at the full 150-epoch budget (125 Hz = the
     # default-recipe runs in arch/ and e1_seeds/): 62.5 Hz for TDS and BiLSTM,
     # 3 seeds; 250 Hz for the BiLSTM, 2 seeds (TDS converges by 75 epochs).
@@ -259,7 +269,7 @@ def main() -> None:
     (JOBS / "supp_days.txt").write_text("\n".join(days) + "\n")
 
     for f in ("e3_resolution.txt", "e4_data.txt", "e1_seeds.txt", "e1_tune.txt", "frontend.txt",
-              "supp_rf.txt", "supp_frame.txt", "supp_days.txt"):
+              "supp_rf.txt", "supp_rf150.txt", "supp_frame.txt", "supp_days.txt"):
         n = sum(1 for l in (JOBS / f).read_text().splitlines() if l and not l.startswith("#"))
         print(f"jobs/{f}: {n} runs")
 

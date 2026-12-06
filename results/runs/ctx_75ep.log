@@ -1,0 +1,7 @@
+bilstm_hop16_s1501 [ctx2s]: whole-session val CER 15.097 (37 s)
+bilstm_hop16_s2 [ctx2s]: whole-session val CER 15.053 (37 s)
+bilstm_hop16_s1501 [ctx4s]: whole-session val CER 14.744 (36 s)
+bilstm_hop16_s2 [ctx4s]: whole-session val CER 15.119 (35 s)
+bilstm_hop16_s1501 [ctx1s]: whole-session val CER 16.910 (42 s)
+bilstm_hop16_s2 [ctx1s]: whole-session val CER 16.711 (42 s)
+75-epoch context check finished

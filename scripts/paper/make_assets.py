@@ -263,6 +263,21 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
     if rf:
         ax.plot(list(rf), [mean(v) for v in rf.values()], color=COLORS["tds"], ls="--", lw=1.1,
                 marker="s", ms=3.6, mfc="white", mec=COLORS["tds"], mew=0.9, zorder=3)
+    # The same comparison without tuning: a BiLSTM trained with the recipe of the TDS
+    # receptive-field runs (75 epochs, 125 Hz, two seeds), decoded with each window
+    # (dashed); the 150-epoch default BiLSTM goes to numbers.json only.
+    same = {}
+    for w in (1, 2, 4):
+        v = values([f"e3_resolution/bilstm_hop16_s{s}" for s in (1501, 2)], "test", f"_ctx{w}s")
+        if v:
+            same[w] = v
+            ctx[f"bilstm_75ep_{w}s"] = [round(x, 2) for x in v]
+        d = values(runs("bilstm", "default"), "test", f"_ctx{w}s")
+        if d:
+            ctx[f"bilstm_default_{w}s"] = [round(x, 2) for x in d]
+    if same:
+        ax.plot(list(same), [mean(v) for v in same.values()], color=COLORS["bilstm"], ls="--", lw=1.1,
+                marker="o", ms=3.4, mfc="white", mec=COLORS["bilstm"], mew=0.9, zorder=3)
     style_log2(ax, windows, ["1", "2", "4", "8"])
     ax.set_ylim(10, 32)
     ax.set_xlim(0.85, 11)
@@ -271,10 +286,13 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
 
     handles = [Line2D([], [], color=COLORS[a], marker=MARKERS[a], ms=3.6, lw=1.1) for a in ENCODERS if a != "tds"]
     labels = [SHORT[a] for a in ENCODERS if a != "tds"]
+    # five columns filled column by column; a blank slot puts both dashed lines of (c) in the last one
     handles = [Line2D([], [], color=COLORS["tds"], marker="s", ms=3.6, lw=1.1)] + handles + [
-        Line2D([], [], color=COLORS["tds"], ls="--", marker="s", ms=3.6, mfc="white", lw=1.1)]
-    labels = ["TDS"] + labels + ["TDS, 1/2/4 s receptive field (c)"]
-    fig.legend(handles, labels, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.13), columnspacing=1.0,
+        Line2D([], [], color="none"),
+        Line2D([], [], color=COLORS["tds"], ls="--", marker="s", ms=3.6, mfc="white", lw=1.1),
+        Line2D([], [], color=COLORS["bilstm"], ls="--", marker="o", ms=3.4, mfc="white", lw=1.1)]
+    labels = ["TDS"] + labels + ["", "TDS, receptive field 1/2/4 s (c)", "BiLSTM, same recipe (c)"]
+    fig.legend(handles, labels, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.13), columnspacing=1.0,
                handlelength=2.0, handletextpad=0.4)
     fig.tight_layout(w_pad=1.0)
     save(fig, out, "frame_context")
@@ -579,6 +597,12 @@ def statistics(numbers: dict) -> None:
         b = [str(LOGS / r) + sub_dir for r in runs(m, "default")]
         if all(Path(x.split(":")[0], "test_outputs/decodings.json").exists() for x in a + b):
             pairs[f"{m}_62_vs_125_150ep_4s"] = (a, b)
+    # equal context, same 75-epoch recipe and seeds: BiLSTM visible window vs TDS receptive field
+    for w, name in ((1, "e3_resolution/tds_hop16"), (2, "supp_rf/tds_rf2s"), (4, "supp_rf/tds_rf4s")):
+        a = [str(LOGS / f"e3_resolution/bilstm_hop16_s{s}/eval_ctx{w}s") for s in (1501, 2)]
+        b = [str(LOGS / f"{name}_s{s}") for s in (1501, 2)]
+        if all(Path(x, "test_outputs/decodings.json").exists() for x in a + b):
+            pairs[f"bilstm_ctx{w}s_vs_tds_rf{w}s_75ep"] = (a, b)
     b250 = [str(LOGS / f"supp_frame/bilstm_hop8_s{s}/eval_chunk4s") for s in (1501, 2)]
     if all(Path(x, "test_outputs/decodings.json").exists() for x in b250):
         numbers["bilstm_250_150ep_4s"] = values([f"supp_frame/bilstm_hop8_s{s}" for s in (1501, 2)], "test", "_chunk4s")

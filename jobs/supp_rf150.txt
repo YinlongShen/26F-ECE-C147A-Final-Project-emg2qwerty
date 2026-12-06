@@ -1,0 +1,5 @@
+# Supplement A2b: TDS receptive field 2 s / 4 s at 150 epochs (default recipe).
+tds_rf2s_s1501               | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.encoder.kernel_width=63 datamodule.padding=[3600,400]
+tds_rf4s_s1501               | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.encoder.kernel_width=125 datamodule.padding=[7200,800]
+tds_rf2s_s2                  | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.encoder.kernel_width=63 datamodule.padding=[3600,400]
+tds_rf4s_s2                  | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.encoder.kernel_width=125 datamodule.padding=[7200,800]

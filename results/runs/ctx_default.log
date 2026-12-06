@@ -1,0 +1,10 @@
+bilstm [ctx2s]: whole-session val CER 14.279 (36 s)
+bilstm_s2 [ctx2s]: whole-session val CER 13.417 (37 s)
+bilstm_s3 [ctx2s]: whole-session val CER 13.904 (38 s)
+bilstm [ctx1s]: whole-session val CER 18.369 (43 s)
+bilstm_s2 [ctx1s]: whole-session val CER 16.446 (42 s)
+bilstm_s3 [ctx1s]: whole-session val CER 15.915 (42 s)
+bilstm [ctx4s]: whole-session val CER 12.865 (36 s)
+bilstm_s2 [ctx4s]: whole-session val CER 12.356 (35 s)
+bilstm_s3 [ctx4s]: whole-session val CER 13.793 (35 s)
+default-recipe context check finished

@@ -1,0 +1,9 @@
+- model=bilstm_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- seed=3
+- module.test_chunk_frames=62
+- +module.test_chunk_context=[94,94]
+- train=False
+- checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/e1_seeds/bilstm_s3/checkpoints/epoch=142-step=17160.ckpt'
