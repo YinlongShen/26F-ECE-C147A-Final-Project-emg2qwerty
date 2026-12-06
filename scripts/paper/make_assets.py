@@ -666,6 +666,71 @@ def statistics(numbers: dict) -> None:
     }
 
 
+def table_study_map(out: Path, numbers: dict) -> None:
+    """One row per explanation of the gap: the test that decides it, the result and the verdict."""
+    ci = numbers["paired_ci"]
+
+    def d(key: str, interval: bool = True) -> str:
+        c = ci[key]
+        s = f"${c['diff']:.1f}$"
+        return s + (f" $[{c['ci95'][0]:.1f}, {c['ci95'][1]:.1f}]$" if interval else "")
+
+    grid = numbers["grid"]
+    eff = {a: -mean(grid[a]["test_diffs"]) for a in ENCODERS}
+    pure = mean([eff["lstm_causal"], eff["transformer"]])
+    birnn = mean([eff["bilstm"], eff["bigru"]])
+    conv = max(eff["conformer"], eff["tds_bilstm"], eff["tds"])
+    ctx = numbers["context"]
+    tds_gain = mean(ctx["tds_rf150_1s"]) - min(mean(ctx["tds_rf150_2s"]), mean(ctx["tds_rf150_4s"]))
+    bil_gain = mean(ctx["bilstm_150ep_1s"]) - mean(ctx["bilstm_150ep_4s"])
+    tds_g = mean(values(runs("tds", "tuned"), "test", ""))
+    bil_g = mean(values(runs("bilstm", "tuned"), "test", "_chunk4s"))
+    cau_g = mean(values(runs("lstm_causal", "tuned"), "test", "_chunk4s"))
+    tds_lm = mean(lm_values("tds", "tuned", "4s", "beam_lm"))
+    bil_lm = mean(lm_values("bilstm", "tuned", "4s", "beam_lm"))
+    kept = (tds_g - cau_g) / (tds_g - bil_g)
+    rows = [
+        ("Is the gap an artefact of recipe, protocol or seed?",
+         r"Three seeds, matched 4\,s context, equal-budget tuning (Tab.~\ref{tab:encoders})",
+         rf"{d('bilstm_vs_tds_default_greedy_4s')} with the default recipe, {d('bilstm_vs_tds_tuned_greedy_4s')} tuned",
+         "No"),
+        ("Does the frame rate favour some encoders?",
+         r"Halve or double the frame rate (Fig.~\ref{fig:frame}a,b)",
+         rf"62.5\,Hz better in {grid['summary']['test_better']} of {grid['summary']['pairs']} pairs; causal LSTM "
+         rf"and Transformer gain {pure:.1f}, BiRNNs {birnn:.1f}, encoders with convolutions at most {conv:.1f}",
+         "Partly: the gap remains at an equal frame rate"),
+        ("Do sequence encoders win by seeing more context?",
+         r"Widen the context from 1 to 4\,s (Fig.~\ref{fig:frame}c)",
+         rf"TDS gains at most {tds_gain:.1f}, the BiLSTM {bil_gain:.1f}; gap "
+         rf"{d('bilstm_ctx1s_vs_tds_rf1s_150ep', False)} at 1\,s, {d('bilstm_ctx2s_vs_tds_rf2s_150ep')} at 2\,s, "
+         rf"{d('bilstm_ctx4s_vs_tds_rf4s_150ep', False)} at 4\,s",
+         "No: they use context better"),
+        ("Do they win by learning a language prior?",
+         r"Decode with a character LM (Fig.~\ref{fig:decoding}a)",
+         rf"{d('bilstm_vs_tds_tuned_lm_4s')}; BiLSTM error falls from "
+         rf"{100 * bil_g / tds_g:.0f}\% to {100 * bil_lm / tds_lm:.0f}\% of the TDS error",
+         "No: the LM does not replace the encoder"),
+        ("Does future context matter?",
+         r"Causal LSTM, past only (Fig.~\ref{fig:frame}c)",
+         rf"Keeps {100 * kept:.0f}\% of the BiLSTM's advantage: {d('lstm_causal_vs_tds_tuned_greedy')} against TDS",
+         "Yes"),
+    ]
+    rr = r">{\raggedright\arraybackslash}"  # needs \usepackage{array}
+    lines = [rf"\begin{{tabular}}{{@{{}}{rr}p{{2.75cm}}{rr}p{{2.85cm}}{rr}p{{5.05cm}}{rr}p{{2.3cm}}@{{}}}}",
+             r"\toprule",
+             r"Question & Test & Result (test CER, points) & Answer \\", r"\midrule"]
+    for i, (e, t, r, v) in enumerate(rows):
+        if i:
+            lines.append(r"\addlinespace[3pt]")
+        lines.append(f"{e} & {t} & {r} & {v} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (out / "tables" / "study_map.tex").write_text("\n".join(lines) + "\n")
+    numbers["study_map"] = {"frame_gain": {"pure": round(pure, 2), "birnn": round(birnn, 2), "conv_max": round(conv, 2)},
+                            "context_gain": {"tds_max": round(tds_gain, 2), "bilstm": round(bil_gain, 2)},
+                            "lm_ratio": [round(bil_g / tds_g, 3), round(bil_lm / tds_lm, 3)],
+                            "causal_kept": round(kept, 3)}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path.home() / "ece147a/paper_assets")
@@ -681,6 +746,7 @@ def main() -> None:
     table_final(args.out, numbers)
     if not args.skip_stats:
         statistics(numbers)
+        table_study_map(args.out, numbers)
     numbers["missing"] = sorted(set(MISSING))
     (args.out / "numbers.json").write_text(json.dumps(numbers, indent=1))
     print(f"wrote {args.out}; {len(numbers['missing'])} missing result files")
