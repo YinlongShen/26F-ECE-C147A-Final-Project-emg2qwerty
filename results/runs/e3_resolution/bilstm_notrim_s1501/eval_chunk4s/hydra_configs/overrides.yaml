@@ -1,0 +1,10 @@
+- model=bilstm_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- trainer.max_epochs=75
+- seed=1501
+- module.context_frames=[0,0]
+- module.test_chunk_frames=500
+- train=False
+- checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/e3_resolution/bilstm_notrim_s1501/checkpoints/epoch=74-step=9000.ckpt'

@@ -148,8 +148,8 @@ def paired_ci(a: list[str], b: list[str], n: int = 4000) -> dict:
     idx = np.random.default_rng(0).integers(0, len(ea), size=(n, len(ea)))
     diff = 100 * ea[idx].sum(1) / na[idx].sum(1) - 100 * eb[idx].sum(1) / nb[idx].sum(1)
     return {"a": round(100 * ea.sum() / na.sum(), 2), "b": round(100 * eb.sum() / nb.sum(), 2),
-            "diff": round(100 * ea.sum() / na.sum() - 100 * eb.sum() / nb.sum(), 2),
-            "ci95": [round(float(np.percentile(diff, 2.5)), 2), round(float(np.percentile(diff, 97.5)), 2)]}
+            "diff": round(100 * ea.sum() / na.sum() - 100 * eb.sum() / nb.sum(), 3),
+            "ci95": [round(float(np.percentile(diff, 2.5)), 3), round(float(np.percentile(diff, 97.5)), 3)]}
 
 
 def specs(arch: str, recipe: str, protocol: str, lm: bool) -> list[str]:
