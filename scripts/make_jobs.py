@@ -127,6 +127,12 @@ def fixed_steps_overrides(subset: list[int]) -> list[str]:
             f"+trainer.check_val_every_n_epoch={max(1, round(f))}"]
 
 
+def e4_subsets() -> list[tuple[int, int, list[int]]]:
+    """The random training subsets of E4 as (sessions k, resample r, indices), in job order."""
+    rng = random.Random(0)
+    return [(k, r, sorted(rng.sample(range(16), k))) for k in (1, 2, 4, 8) for r in range(3)]
+
+
 def main() -> None:
     JOBS.mkdir(exist_ok=True)
     ep = f"trainer.max_epochs={ABLATION_EPOCHS}"
@@ -160,18 +166,15 @@ def main() -> None:
     (JOBS / "e3_resolution.txt").write_text("\n".join(e3) + "\n")
 
     # E4: data efficiency at a fixed number of gradient steps.
-    rng = random.Random(0)
     # Learning curves also for the Transformer: does it gain more from data?
     e4_models = {**MODELS, "transformer": "model=transformer_ctc"}
     e4 = ["# E4 data efficiency: ~9000 optimizer steps for every subset (= 75 epochs on 16",
           "# sessions), epochs computed from each subset's actual number of windows."]
-    for k in (1, 2, 4, 8):
-        for r in range(3):
-            subset = sorted(rng.sample(range(16), k))
-            for m, model in e4_models.items():
-                e4.append(line(f"{m}_n{k}_r{r}", model, COMMON, "seed=1501",
-                               f"train_session_subset=[{','.join(map(str, subset))}]",
-                               *fixed_steps_overrides(subset)))
+    for k, r, subset in e4_subsets():
+        for m, model in e4_models.items():
+            e4.append(line(f"{m}_n{k}_r{r}", model, COMMON, "seed=1501",
+                           f"train_session_subset=[{','.join(map(str, subset))}]",
+                           *fixed_steps_overrides(subset)))
     for m, model in e4_models.items():
         e4.append(line(f"{m}_n16", model, COMMON, "seed=1501",
                        *fixed_steps_overrides(list(range(16)))))
@@ -239,6 +242,21 @@ def main() -> None:
                               f"module.encoder.kernel_width={kernel}", f"datamodule.padding={padding}"))
     (JOBS / "supp_rf150.txt").write_text("\n".join(rf150) + "\n")
 
+    # A3 (added 2026-12-05 late): the Transformer learning curve again at 62.5 Hz
+    # with SpecAugment kept, where the Transformer is stable, so that it differs
+    # from the E4 TDS / BiLSTM curves in frame rate only (its tuned configuration
+    # also drops SpecAugment, which would confound the slope at small subsets).
+    # Same subsets, seed and ~9000 optimizer steps as E4.
+    tf62 = tune_overrides("transformer", 62.5, True)
+    tf = ["# Supplement A3: Transformer data curve at 62.5 Hz, SpecAugment on, E4 subsets and steps."]
+    for k, r, subset in e4_subsets():
+        tf.append(line(f"transformer62_n{k}_r{r}", "model=transformer_ctc", COMMON, "seed=1501",
+                       f"train_session_subset=[{','.join(map(str, subset))}]",
+                       *fixed_steps_overrides(subset), *tf62))
+    tf.append(line("transformer62_n16", "model=transformer_ctc", COMMON, "seed=1501",
+                   *fixed_steps_overrides(list(range(16))), *tf62))
+    (JOBS / "supp_data_tf.txt").write_text("\n".join(tf) + "\n")
+
     # A1: the frame-rate effect at the full 150-epoch budget (125 Hz = the
     # default-recipe runs in arch/ and e1_seeds/): 62.5 Hz for TDS and BiLSTM,
     # 3 seeds; 250 Hz for the BiLSTM, 2 seeds (TDS converges by 75 epochs).
@@ -269,7 +287,7 @@ def main() -> None:
     (JOBS / "supp_days.txt").write_text("\n".join(days) + "\n")
 
     for f in ("e3_resolution.txt", "e4_data.txt", "e1_seeds.txt", "e1_tune.txt", "frontend.txt",
-              "supp_rf.txt", "supp_rf150.txt", "supp_frame.txt", "supp_days.txt"):
+              "supp_rf.txt", "supp_rf150.txt", "supp_data_tf.txt", "supp_frame.txt", "supp_days.txt"):
         n = sum(1 for l in (JOBS / f).read_text().splitlines() if l and not l.startswith("#"))
         print(f"jobs/{f}: {n} runs")
 

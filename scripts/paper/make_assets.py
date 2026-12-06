@@ -466,29 +466,43 @@ def figure_secondary(out: Path, numbers: dict) -> None:
     # (d) data efficiency at ~9000 optimizer steps
     ax = axes[1, 1]
     rows = {}
-    for p in sorted((LOGS / "e4_data").glob("*/results.json")):
-        r = json.loads(p.read_text())
-        name = p.parent.name
-        test = cer(f"e4_data/{name}", "test", mtag(name.split("_")[0]))
-        if test is not None:
-            rows[name] = (r["train_minutes"], test)
-    curves = {}
-    for m in ("tds", "bilstm", "transformer"):
-        xs, ys = [], []
+    # E4 (TDS, BiLSTM, default-recipe Transformer) and A3 (Transformer at 62.5 Hz,
+    # SpecAugment kept: run names transformer62_*), same subsets and steps
+    for queue in ("e4_data", "supp_data_tf"):
+        for p in sorted((LOGS / queue).glob("*/results.json")):
+            r = json.loads(p.read_text())
+            name = p.parent.name
+            test = cer(f"{queue}/{name}", "test", mtag(name.split("_")[0]))
+            if test is not None:
+                rows[name] = (r["train_minutes"], test)
+    curves, points = {}, {}
+    for m in ("tds", "bilstm", "transformer", "transformer62"):
+        xs, ys, pts = [], [], []
         for n in (1, 2, 4, 8, 16):
             names = [k for k in rows if k.startswith(f"{m}_n{n}_") or k == f"{m}_n{n}"]
             if not names:
                 continue
-            mins = [rows[k][0] for k in names]
-            v = [rows[k][1] for k in names]
-            ax.scatter(mins, v, s=7, color=COLORS[m], alpha=0.45, lw=0)
-            xs.append(mean(mins))
-            ys.append(mean(v))
-        ax.plot(xs, ys, color=COLORS[m], marker=MARKERS[m], ms=3.6, label=SHORT[m] + (" (default recipe)" if m == "transformer" else ""))
-        lx, ly = np.log(xs), np.log(ys)
-        slope = float(np.polyfit(lx, ly, 1)[0])
-        curves[m] = {"minutes": [round(x, 1) for x in xs], "test": [round(y, 2) for y in ys], "exponent": round(-slope, 2)}
+            pts.append(([rows[k][0] for k in names], [rows[k][1] for k in names]))
+            xs.append(mean(pts[-1][0]))
+            ys.append(mean(pts[-1][1]))
+        if len(xs) < 2:
+            continue
+        slope = float(np.polyfit(np.log(xs), np.log(ys), 1)[0])
+        curves[m] = {"minutes": [round(x, 1) for x in xs], "test": [round(y, 2) for y in ys],
+                     "exponent": round(-slope, 2), "runs": sum(len(v) for _, v in pts)}
+        points[m] = (xs, ys, pts)
     sec["data_curves"] = curves
+    # the 62.5 Hz Transformer curve replaces the unstable default-recipe one once complete
+    tf = "transformer62" if len(points.get("transformer62", ((),))[0]) == 5 else "transformer"
+    for m in ("tds", "bilstm", tf):
+        if m not in points:
+            continue
+        xs, ys, pts = points[m]
+        c = "transformer" if m == "transformer62" else m
+        for mins, v in pts:
+            ax.scatter(mins, v, s=7, color=COLORS[c], alpha=0.45, lw=0)
+        label = {"transformer": "Transformer (default recipe)", "transformer62": "Transformer, 62.5 Hz"}.get(m, SHORT[m])
+        ax.plot(xs, ys, color=COLORS[c], marker=MARKERS[c], ms=3.6, label=label)
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xticks([15, 30, 60, 120, 240])
