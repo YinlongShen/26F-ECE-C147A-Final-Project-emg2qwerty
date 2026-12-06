@@ -76,10 +76,11 @@ MONO = "DejaVu Sans Mono"
 SYMBOL = "DejaVu Sans"  # check and ballot marks (not in Liberation Sans)
 NEUTRAL = CATEGORICAL[5]
 SHADE = "#EDEDED"
-# Test CER (%) shown in panel a (paper Sec. 3.3): TDS retrained with a 1 / 2 / 4 s receptive
-# field (75 epochs, two seeds), tuned causal LSTM (three seeds), tuned BiLSTM decoded with a
-# symmetric 2 s window (three seeds).
-CER = {"tds": (21.5, 21.0, 22.2), "causal": 18.9, "bilstm": 13.2}
+# Test CER (%) shown in panel a (paper Sec. 3.3): TDS with a 1 / 2 / 4 s receptive field,
+# default recipe at 150 epochs, seeds 1501 and 2 (arch/tds, e1_seeds/tds_s2, supp_rf150/*;
+# numbers.json context.tds_rf150_*), tuned causal LSTM (three seeds), tuned BiLSTM decoded
+# with a symmetric 2 s window (three seeds).
+CER = {"tds": (22.3, 20.7, 21.4), "causal": 18.9, "bilstm": 13.2}
 SHOW = {" ": "␣", "⌫": "⌫", "⏎": "⏎"}
 
 

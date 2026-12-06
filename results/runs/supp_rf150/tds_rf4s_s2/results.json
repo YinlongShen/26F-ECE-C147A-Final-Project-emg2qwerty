@@ -1,0 +1,43 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.9446825981140137,
+      "val/CER": 19.672130584716797,
+      "val/IER": 5.981391429901123,
+      "val/DER": 1.7058041095733643,
+      "val/SER": 11.984935760498047
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 18.987621307373047,
+      "valfull/IER": 5.725022315979004,
+      "valfull/DER": 1.215738296508789,
+      "valfull/SER": 12.04686164855957
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 22.04452133178711,
+      "test/IER": 6.397233486175537,
+      "test/DER": 1.6425329446792603,
+      "test/SER": 14.004755020141602
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/supp_rf150/tds_rf4s_s2/checkpoints/epoch=110-step=13320.ckpt",
+  "num_params": 5507587,
+  "train_seconds": 3019.44615483284,
+  "epochs_trained": 150,
+  "optimizer_steps": 18000,
+  "train_windows": 3835,
+  "train_minutes": 256.14329166666664,
+  "overrides": [
+    "model=tds_generic",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "seed=2",
+    "module.encoder.kernel_width=125",
+    "datamodule.padding=[7200,800]"
+  ]
+}

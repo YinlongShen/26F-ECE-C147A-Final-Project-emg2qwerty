@@ -258,36 +258,34 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
             if m is not None and m >= 32:  # off the scale: an arrowhead at the top edge
                 ax.scatter([w * 1.12], [31.4], marker="^", s=14, color=COLORS[arch], zorder=4, clip_on=False)
                 ax.annotate(f"{m:.0f}%", (w * 1.24, 31.4), color=INK2, fontsize=6.2, ha="left", va="center")
-    rf = {}
-    for w, name in ((1, "e3_resolution/tds_hop16"), (2, "supp_rf/tds_rf2s"), (4, "supp_rf/tds_rf4s")):
-        v = values([f"{name}_s{s}" for s in (1501, 2)])
-        if v:
-            rf[w] = v
-            ctx[f"tds_rf_{w}s"] = [round(x, 2) for x in v]
-    if rf:
-        ax.plot(list(rf), [mean(v) for v in rf.values()], color=COLORS["tds"], ls="--", lw=1.1,
-                marker="s", ms=3.6, mfc="white", mec=COLORS["tds"], mew=0.9, zorder=3)
-    # The same comparison without tuning: a BiLSTM trained with the recipe of the TDS
-    # receptive-field runs (75 epochs, 125 Hz, two seeds), decoded with each window
-    # (dashed); the 150-epoch default BiLSTM goes to numbers.json only.
-    same = {}
-    for w in (1, 2, 4):
-        v = values([f"e3_resolution/bilstm_hop16_s{s}" for s in (1501, 2)], "test", f"_ctx{w}s")
-        if v:
-            same[w] = v
-            ctx[f"bilstm_75ep_{w}s"] = [round(x, 2) for x in v]
-        d = values(runs("bilstm", "default"), "test", f"_ctx{w}s")
-        if d:
-            ctx[f"bilstm_default_{w}s"] = [round(x, 2) for x in d]
-    if same:
-        ax.plot(list(same), [mean(v) for v in same.values()], color=COLORS["bilstm"], ls="--", lw=1.1,
-                marker="o", ms=3.4, mfc="white", mec=COLORS["bilstm"], mew=0.9, zorder=3)
-    # A2b check at the default 150-epoch budget (numbers only): TDS receptive field
-    # 1 s (default-recipe runs, seeds 1501 and 2), 2 s and 4 s
+    # The same comparison without tuning, at the default 150-epoch budget (dashed,
+    # seeds 1501 and 2): TDS retrained with a 1 / 2 / 4 s receptive field (A2b) and
+    # the default-recipe BiLSTM decoded with windows of the same widths. The 75-epoch
+    # versions (A2 and the E3 BiLSTM) and the 3-seed default BiLSTM: numbers.json only.
+    tds150, bil150 = {}, {}
     for w, run_list in TDS_RF150.items():
         v = values(run_list)
         if len(v) == len(run_list):
+            tds150[w] = v
             ctx[f"tds_rf150_{w}s"] = [round(x, 2) for x in v]
+        v = values(["arch/bilstm", "e1_seeds/bilstm_s2"], "test", f"_ctx{w}s")
+        if len(v) == 2:
+            bil150[w] = v
+            ctx[f"bilstm_150ep_{w}s"] = [round(x, 2) for x in v]
+        v = values(runs("bilstm", "default"), "test", f"_ctx{w}s")
+        if v:
+            ctx[f"bilstm_default_{w}s"] = [round(x, 2) for x in v]
+    for w, name in ((1, "e3_resolution/tds_hop16"), (2, "supp_rf/tds_rf2s"), (4, "supp_rf/tds_rf4s")):
+        v = values([f"{name}_s{s}" for s in (1501, 2)])
+        if v:
+            ctx[f"tds_rf_{w}s"] = [round(x, 2) for x in v]
+        v = values([f"e3_resolution/bilstm_hop16_s{s}" for s in (1501, 2)], "test", f"_ctx{w}s")
+        if v:
+            ctx[f"bilstm_75ep_{w}s"] = [round(x, 2) for x in v]
+    for d, arch, marker, ms in ((tds150, "tds", "s", 3.6), (bil150, "bilstm", "o", 3.4)):
+        if d:
+            ax.plot(list(d), [mean(v) for v in d.values()], color=COLORS[arch], ls="--", lw=1.1,
+                    marker=marker, ms=ms, mfc="white", mec=COLORS[arch], mew=0.9, zorder=3)
     style_log2(ax, windows, ["1", "2", "4", "8"])
     ax.set_ylim(10, 32)
     ax.set_xlim(0.85, 11)

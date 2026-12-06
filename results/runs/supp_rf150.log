@@ -1,0 +1,11 @@
+12-05 23:32:37 supp_rf150 start
+12-05 23:32:37 start tds_rf2s_s1501  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.encoder.kernel_width=63 datamodule.padding=[3600,400]
+12-06 00:07:39 end   tds_rf2s_s1501  ok  35.0 min
+12-06 00:07:39 start tds_rf4s_s1501  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.encoder.kernel_width=125 datamodule.padding=[7200,800]
+12-06 00:58:01 end   tds_rf4s_s1501  ok  50.4 min
+12-06 00:58:01 start tds_rf2s_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.encoder.kernel_width=63 datamodule.padding=[3600,400]
+12-06 01:33:03 end   tds_rf2s_s2  ok  35.0 min
+12-06 01:33:03 start tds_rf4s_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.encoder.kernel_width=125 datamodule.padding=[7200,800]
+12-06 02:23:26 end   tds_rf4s_s2  ok  50.4 min
+12-06 02:23:46 queue finished
+12-06 02:23:46 supp_rf150: all done
