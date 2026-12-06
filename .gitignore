@@ -61,3 +61,7 @@ results.csv
 # Exported experiment results
 !results/**/lightning_logs/
 !results/**/REVISION
+
+# Figure 1 work: copies of third-party exemplar figures (not ours to redistribute)
+docs/figures/fig1_overview/candidates/
+docs/figures/fig1_overview/exemplar_candidates.png
