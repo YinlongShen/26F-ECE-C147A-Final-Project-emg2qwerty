@@ -1,6 +1,8 @@
 name: Python Package using Conda
 
-on: [push]
+# Manual only (Actions tab -> Run workflow): the project is tested on the lab machine;
+# this inherited CI does not pass on main (pre-commit forbids commits to main).
+on: workflow_dispatch
 
 jobs:
   build-linux:
