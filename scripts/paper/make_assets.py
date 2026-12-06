@@ -509,7 +509,7 @@ def figure_secondary(out: Path, numbers: dict) -> None:
         c = "transformer" if m == "transformer62" else m
         for mins, v in pts:
             ax.scatter(mins, v, s=7, color=COLORS[c], alpha=0.45, lw=0)
-        label = {"transformer": "Transformer (default recipe)", "transformer62": "Transformer, 62.5 Hz"}.get(m, SHORT[m])
+        label = {"transformer": "Transformer (default recipe)", "transformer62": "Transformer, 62.5 Hz"}.get(m) or SHORT[m]
         ax.plot(xs, ys, color=COLORS[c], marker=MARKERS[c], ms=3.6, label=label)
     ax.set_xscale("log")
     ax.set_yscale("log")

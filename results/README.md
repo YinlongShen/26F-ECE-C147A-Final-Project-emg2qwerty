@@ -4,12 +4,12 @@ Small result files of every experiment run for the project (subject 89335547, co
 `logs/` on the lab machine with `rsync` (see "Updating" below). Model checkpoints (27 GB), saved emissions
 (12 GB) and the progress-bar stdout logs are **not** included; they stay on the lab machine.
 
-Exported 2026-12-05 after all queues had finished (the last supplementary run ended at 22:17 PST).
+Exported 2026-12-06 after all queues had finished (the last run, of `supp_data_tf`, ended at 05:00 PST).
 Recurrent encoders also carry a `results_chunk4s.json` (4 s chunks), the protocol the paper uses for them.
 
 ## Quick start
 
-`summary/runs.csv` has one row per finished run (207 runs; whole-session decoding): windowed val CER, whole-session val CER (`valfull`),
+`summary/runs.csv` has one row per finished run (224 runs; whole-session decoding): windowed val CER, whole-session val CER (`valfull`),
 whole-session test CER, insertions / deletions / substitutions (named from the model's point of view), parameter
 count, epochs, optimizer steps, training minutes and the Hydra overrides of the run.
 
@@ -40,9 +40,11 @@ Queues:
 | `e3_resolution` | frame rate (hop 8-64), sampling rate (fs 250-1000), band-cut (`bins17`), low-pass control, no context trimming; TDS and BiLSTM, 75 epochs |
 | `frontend` | learnable filterbank front end (STFT or random init); `frontend_swap` = the same checkpoints with the filters reset to the STFT |
 | `e4_data` | training data from 1 to 16 sessions at ~9000 optimizer steps; date subsets (`july6`, `june6_*`, `mixed6`) |
-| `supp_rf` | TDS with a 2 s / 4 s receptive field |
+| `supp_rf` | TDS with a 2 s / 4 s receptive field, 75 epochs |
+| `supp_rf150` | the same at the default 150 epochs (seeds 1501 and 2; the paper's receptive-field comparison) |
 | `supp_frame` | 62.5 Hz (TDS, BiLSTM) and 250 Hz (BiLSTM) at 150 epochs |
 | `supp_days` | leave-two-out by recording day (BiLSTM) |
+| `supp_data_tf` | Transformer at 62.5 Hz with SpecAugment, training data from 1 to 16 sessions (E4 subsets, ~9000 steps) |
 | `ensemble` | posterior averages of 3 seeds (final system: `conformer3_logprob`, selected on val) |
 | `analysis` | CTC feasibility, learned filter responses, LM corpus overlap, session spectra |
 | `*.log` | the queue logs (start / end / duration of every run) |
