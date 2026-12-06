@@ -85,6 +85,12 @@ def tag_of(arch: str, protocol: str) -> str:
     return "_chunk4s" if (arch in RECURRENT and protocol == "4s") else ""
 
 
+def mtag(model: str) -> str:
+    """Matched 4 s protocol: recurrent encoders use their 4 s chunk re-evaluation;
+    TDS (fixed receptive field) and the attention models need none."""
+    return "_chunk4s" if model in RECURRENT else ""
+
+
 def values(run_list: list[str], split: str = "test", tag: str = "") -> list[float]:
     return [x for x in (cer(r, split, tag) for r in run_list) if x is not None]
 
@@ -173,16 +179,16 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
     for m in ("tds", "bilstm"):
         xs, ys = [], []
         for hop, hz in sorted(rates.items(), key=lambda kv: kv[1]):
-            v = values([f"e3_resolution/{m}_hop{hop}_s{s}" for s in (1501, 2)])
+            v = values([f"e3_resolution/{m}_hop{hop}_s{s}" for s in (1501, 2)], "test", mtag(m))
             ax.scatter([hz] * len(v), v, s=7, color=COLORS[m], alpha=0.45, lw=0, zorder=2)
             xs.append(hz)
             ys.append(mean(v))
             fr[f"{m}_75ep_{hz}"] = v
         ax.plot(xs, ys, color=COLORS[m], marker=MARKERS[m], ms=3.6, zorder=3)
-        full = {125: values(runs(m, "default")),
-                62.5: values([f"supp_frame/{m}_hop32_s{s}" for s in SEEDS])}
+        full = {125: values(runs(m, "default"), "test", mtag(m)),
+                62.5: values([f"supp_frame/{m}_hop32_s{s}" for s in SEEDS], "test", mtag(m))}
         if m == "bilstm":
-            full[250] = values([f"supp_frame/bilstm_hop8_s{s}" for s in (1501, 2)])
+            full[250] = values([f"supp_frame/bilstm_hop8_s{s}" for s in (1501, 2)], "test", mtag(m))
         pts = sorted((hz, v) for hz, v in full.items() if v)
         for hz, v in pts:
             fr[f"{m}_150ep_{hz}"] = v
@@ -190,6 +196,7 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
             ax.plot([p[0] for p in pts], [mean(p[1]) for p in pts], color=COLORS[m], ls="--", lw=1.0,
                     marker=MARKERS[m], ms=3.6, mfc="white", mec=COLORS[m], mew=0.9, zorder=3)
     style_log2(ax, [31.25, 62.5, 125, 250], ["31", "62.5", "125", "250"])
+    ax.set_yticks([15, 20, 25])
     ax.set_xlabel("Frame rate (Hz)")
     ax.set_ylabel("Test CER (%)")
     ax.set_title("(a) Frame rate", loc="left")
@@ -349,13 +356,13 @@ def figure_secondary(out: Path, numbers: dict) -> None:
     for m in ("tds", "bilstm"):
         xs, ys = [], []
         for fs, tag in fs_tags.items():
-            v = values([f"e3_resolution/{m}_{tag}_s{s}" for s in (1501, 2)])
+            v = values([f"e3_resolution/{m}_{tag}_s{s}" for s in (1501, 2)], "test", mtag(m))
             ax.scatter([fs] * len(v), v, s=7, color=COLORS[m], alpha=0.45, lw=0)
             xs.append(fs)
             ys.append(mean(v))
             sec[f"{m}_fs{fs}"] = [round(x, 2) for x in v]
         ax.plot(xs, ys, color=COLORS[m], marker=MARKERS[m], ms=3.6, label=SHORT[m])
-        v = values([f"e3_resolution/{m}_bins17_s{s}" for s in (1501, 2)])
+        v = values([f"e3_resolution/{m}_bins17_s{s}" for s in (1501, 2)], "test", mtag(m))
         sec[f"{m}_bandcut"] = [round(x, 2) for x in v]
         ax.scatter([1000 * 1.12], [mean(v)], marker="D", s=16, facecolors="white", edgecolors=COLORS[m],
                    linewidths=0.9, zorder=3)
@@ -418,7 +425,8 @@ def figure_secondary(out: Path, numbers: dict) -> None:
         for j, (key, _) in enumerate(conds):
             deltas = []
             for s in (1501, 2):
-                a, b = cer(f"supp_days/bilstm_{key}_s{s}", split), cer(base[s], split)
+                a = cer(f"supp_days/bilstm_{key}_s{s}", split, "_chunk4s")
+                b = cer(base[s], split, "_chunk4s")
                 if a is not None and b is not None:
                     deltas.append(a - b)
             day[f"{key}_{split}"] = [round(x, 2) for x in deltas]
@@ -442,7 +450,10 @@ def figure_secondary(out: Path, numbers: dict) -> None:
     rows = {}
     for p in sorted((LOGS / "e4_data").glob("*/results.json")):
         r = json.loads(p.read_text())
-        rows[p.parent.name] = (r["train_minutes"], r["test_metrics"][0]["test/CER"])
+        name = p.parent.name
+        test = cer(f"e4_data/{name}", "test", mtag(name.split("_")[0]))
+        if test is not None:
+            rows[name] = (r["train_minutes"], test)
     curves = {}
     for m in ("tds", "bilstm", "transformer"):
         xs, ys = [], []
@@ -563,10 +574,20 @@ def statistics(numbers: dict) -> None:
         "bigru_full_vs_4s_tuned_greedy": (specs("bigru", "tuned", "full", False), specs("bigru", "tuned", "4s", False)),
     }
     for m in ("tds", "bilstm"):
-        a = [str(LOGS / f"supp_frame/{m}_hop32_s{s}") for s in SEEDS if (LOGS / f"supp_frame/{m}_hop32_s{s}/test_outputs").exists()]
-        b = [str(LOGS / r) for r in runs(m, "default")]
-        if len(a) == len(b):
-            pairs[f"{m}_62_vs_125_150ep_full"] = (a, b)
+        sub_dir = "/eval_chunk4s" if m in RECURRENT else ""
+        a = [str(LOGS / f"supp_frame/{m}_hop32_s{s}") + sub_dir for s in SEEDS]
+        b = [str(LOGS / r) + sub_dir for r in runs(m, "default")]
+        if all(Path(x.split(":")[0], "test_outputs/decodings.json").exists() for x in a + b):
+            pairs[f"{m}_62_vs_125_150ep_4s"] = (a, b)
+    b250 = [str(LOGS / f"supp_frame/bilstm_hop8_s{s}/eval_chunk4s") for s in (1501, 2)]
+    if all(Path(x, "test_outputs/decodings.json").exists() for x in b250):
+        numbers["bilstm_250_150ep_4s"] = values([f"supp_frame/bilstm_hop8_s{s}" for s in (1501, 2)], "test", "_chunk4s")
+    # leave-two-out: pooled-seed paired intervals against all 16 sessions
+    base = [str(LOGS / "e4_data/bilstm_n16/eval_chunk4s"), str(LOGS / "supp_days/bilstm_all16_s2/eval_chunk4s")]
+    for key in ("no_testday", "no_valday", "no_0603", "no_0721"):
+        a = [str(LOGS / f"supp_days/bilstm_{key}_s{s}/eval_chunk4s") for s in (1501, 2)]
+        if all(Path(x, "test_outputs/decodings.json").exists() for x in a + base):
+            pairs[f"days_{key}_vs_all16_4s"] = (a, base)
     for name, (a, b) in pairs.items():
         if a and b and len(a) == len(b):
             ci[name] = paired_ci(a, b)
