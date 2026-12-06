@@ -1,0 +1,12 @@
+- model=bilstm_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- trainer.max_epochs=75
+- seed=1501
+- module.gpu_frontend.hop_length=64
+- module.context_frames=[28,3]
+- module.gpu_frontend.specaug.time_mask_param=6
+- module.test_chunk_frames=125
+- train=False
+- checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/e3_resolution/bilstm_hop64_s1501/checkpoints/epoch=58-step=7080.ckpt'

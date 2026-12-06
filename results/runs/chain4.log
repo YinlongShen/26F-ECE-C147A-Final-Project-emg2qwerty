@@ -14,3 +14,38 @@
 12-05 16:13:13 start tds_hop32_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12 module.encoder.kernel_width=17
 12-05 16:30:14 end   tds_hop32_s2  ok  17.0 min
 12-05 16:30:14 start tds_hop32_s3  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12 module.encoder.kernel_width=17
+12-05 16:47:15 end   tds_hop32_s3  ok  17.0 min
+12-05 16:47:15 start bilstm_hop32_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+12-05 17:07:36 end   bilstm_hop32_s1501  ok  20.4 min
+12-05 17:07:36 start bilstm_hop32_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+12-05 17:27:57 end   bilstm_hop32_s2  ok  20.4 min
+12-05 17:27:57 start bilstm_hop32_s3  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+12-05 17:48:18 end   bilstm_hop32_s3  ok  20.4 min
+12-05 17:48:39 queue finished
+12-05 17:48:39 chain4: jobs/supp_days.txt
+12-05 17:48:39 start bilstm_all16_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 trainer.max_epochs=75 lr_scheduler.scheduler.warmup_epochs=10 +trainer.check_val_every_n_epoch=1
+12-05 18:07:20 end   bilstm_all16_s2  ok  18.7 min
+12-05 18:07:20 start bilstm_no_testday_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[0,2,3,4,5,6,8,9,10,11,12,13,14,15] trainer.max_epochs=87 lr_scheduler.scheduler.warmup_epochs=12 +trainer.check_val_every_n_epoch=1
+12-05 18:24:20 end   bilstm_no_testday_s1501  ok  17.0 min
+12-05 18:24:21 start bilstm_no_testday_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 train_session_subset=[0,2,3,4,5,6,8,9,10,11,12,13,14,15] trainer.max_epochs=87 lr_scheduler.scheduler.warmup_epochs=12 +trainer.check_val_every_n_epoch=1
+12-05 18:40:41 end   bilstm_no_testday_s2  ok  16.3 min
+12-05 18:40:41 start bilstm_no_valday_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[0,1,3,4,5,6,7,8,9,10,11,13,14,15] trainer.max_epochs=85 lr_scheduler.scheduler.warmup_epochs=11 +trainer.check_val_every_n_epoch=1
+12-05 18:57:02 end   bilstm_no_valday_s1501  ok  16.3 min
+12-05 18:57:02 start bilstm_no_valday_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 train_session_subset=[0,1,3,4,5,6,7,8,9,10,11,13,14,15] trainer.max_epochs=85 lr_scheduler.scheduler.warmup_epochs=11 +trainer.check_val_every_n_epoch=1
+12-05 19:13:43 end   bilstm_no_valday_s2  ok  16.7 min
+12-05 19:13:43 start bilstm_no_0603_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[1,2,3,4,5,6,7,9,10,11,12,13,14,15] trainer.max_epochs=85 lr_scheduler.scheduler.warmup_epochs=11 +trainer.check_val_every_n_epoch=1
+12-05 19:30:04 end   bilstm_no_0603_s1501  ok  16.3 min
+12-05 19:30:04 start bilstm_no_0603_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 train_session_subset=[1,2,3,4,5,6,7,9,10,11,12,13,14,15] trainer.max_epochs=85 lr_scheduler.scheduler.warmup_epochs=11 +trainer.check_val_every_n_epoch=1
+12-05 19:46:45 end   bilstm_no_0603_s2  ok  16.7 min
+12-05 19:46:45 start bilstm_no_0721_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[0,1,2,3,5,6,7,8,10,11,12,13,14,15] trainer.max_epochs=85 lr_scheduler.scheduler.warmup_epochs=11 +trainer.check_val_every_n_epoch=1
+12-05 20:03:06 end   bilstm_no_0721_s1501  ok  16.3 min
+12-05 20:03:06 start bilstm_no_0721_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 train_session_subset=[0,1,2,3,5,6,7,8,10,11,12,13,14,15] trainer.max_epochs=85 lr_scheduler.scheduler.warmup_epochs=11 +trainer.check_val_every_n_epoch=1
+12-05 20:19:27 end   bilstm_no_0721_s2  ok  16.3 min
+12-05 20:19:47 queue finished
+12-05 20:19:47 chain4: jobs/supp_frame.txt --only hop8
+12-05 20:19:47 start bilstm_hop8_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=8 module.context_frames=[224,24] module.gpu_frontend.specaug.time_mask_param=50
+12-05 21:18:30 end   bilstm_hop8_s1501  ok  58.7 min
+12-05 21:18:30 start bilstm_hop8_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.hop_length=8 module.context_frames=[224,24] module.gpu_frontend.specaug.time_mask_param=50
+12-05 22:17:14 end   bilstm_hop8_s2  ok  58.7 min
+12-05 22:17:34 queue finished
+12-05 22:17:34 chain4: all done

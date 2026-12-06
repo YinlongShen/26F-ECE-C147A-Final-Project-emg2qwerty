@@ -1,0 +1,10 @@
+- model=bilstm_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- trainer.max_epochs=75
+- seed=1501
+- module.gpu_frontend.learnable_filterbank=stft
+- module.test_chunk_frames=500
+- train=False
+- checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/frontend/bilstm_learnfb_stft_s1501/checkpoints/epoch=72-step=8760.ckpt'

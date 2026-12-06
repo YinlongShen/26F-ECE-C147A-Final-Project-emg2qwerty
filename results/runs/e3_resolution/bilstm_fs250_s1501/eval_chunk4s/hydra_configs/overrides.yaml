@@ -1,0 +1,14 @@
+- model=bilstm_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- trainer.max_epochs=75
+- seed=1501
+- module.gpu_frontend.resample_freq=250
+- module.gpu_frontend.n_fft=8
+- module.gpu_frontend.hop_length=2
+- module.in_features=80
+- module.gpu_frontend.specaug.freq_mask_param=1
+- module.test_chunk_frames=500
+- train=False
+- checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/e3_resolution/bilstm_fs250_s1501/checkpoints/epoch=64-step=7800.ckpt'

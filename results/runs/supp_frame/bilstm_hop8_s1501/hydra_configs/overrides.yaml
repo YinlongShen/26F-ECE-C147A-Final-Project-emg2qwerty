@@ -1,0 +1,8 @@
+- model=bilstm_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- seed=1501
+- module.gpu_frontend.hop_length=8
+- module.context_frames=[224,24]
+- module.gpu_frontend.specaug.time_mask_param=50

@@ -1,0 +1,12 @@
+- model=bilstm_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- seed=2
+- train_session_subset=[3,4,5,9,13,15]
+- trainer.max_epochs=214
+- lr_scheduler.scheduler.warmup_epochs=29
+- +trainer.check_val_every_n_epoch=3
+- module.test_chunk_frames=500
+- train=False
+- checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/e4_data/bilstm_july6_s2/checkpoints/epoch=185-step=7812.ckpt'

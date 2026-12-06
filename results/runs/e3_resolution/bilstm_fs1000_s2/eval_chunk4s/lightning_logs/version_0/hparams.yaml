@@ -1,0 +1,46 @@
+in_features: 272
+mlp_features:
+- 384
+encoder:
+  _target_: emg2qwerty.modules.RNNEncoder
+  cell: lstm
+  hidden_size: 256
+  num_layers: 3
+  bidirectional: true
+  dropout: 0.2
+optimizer:
+  _target_: torch.optim.Adam
+  lr: 0.001
+lr_scheduler:
+  scheduler:
+    _target_: pl_bolts.optimizers.lr_scheduler.LinearWarmupCosineAnnealingLR
+    warmup_epochs: 10
+    max_epochs: 75
+    warmup_start_lr: 1.0e-08
+    eta_min: 1.0e-06
+  interval: epoch
+decoder:
+  _target_: emg2qwerty.decoder.CTCGreedyDecoder
+num_bands: 2
+electrode_channels: 16
+rotation_offsets:
+- -1
+- 0
+- 1
+context_frames:
+- 112
+- 12
+test_chunk_frames: null
+test_chunk_context: null
+gpu_frontend:
+  n_fft: 32
+  hop_length: 8
+  resample_freq: 1000
+  lowpass_only: false
+  learnable_filterbank: null
+  specaug:
+    n_time_masks: 3
+    time_mask_param: 25
+    n_freq_masks: 2
+    freq_mask_param: 2
+train_decode_every: 10

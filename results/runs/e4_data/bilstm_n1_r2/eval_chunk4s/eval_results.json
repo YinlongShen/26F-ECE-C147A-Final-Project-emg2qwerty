@@ -1,0 +1,48 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 3.511153221130371,
+      "val/CER": 52.481170654296875,
+      "val/IER": 22.88435935974121,
+      "val/DER": 1.2184315919876099,
+      "val/SER": 28.37837791442871
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 51.70203399658203,
+      "valfull/IER": 21.50751495361328,
+      "valfull/DER": 1.436781644821167,
+      "valfull/SER": 28.757736206054688
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 38.72919845581055,
+      "test/IER": 9.487789154052734,
+      "test/DER": 3.566025495529175,
+      "test/SER": 25.675384521484375
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/e4_data/bilstm_n1_r2/checkpoints/epoch=948-step=8541.ckpt",
+  "num_params": 5712291,
+  "train_seconds": 11.857337951660156,
+  "epochs_trained": null,
+  "optimizer_steps": null,
+  "train_windows": null,
+  "train_minutes": null,
+  "overrides": [
+    "model=bilstm_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "seed=1501",
+    "train_session_subset=[1]",
+    "trainer.max_epochs=1000",
+    "lr_scheduler.scheduler.warmup_epochs=133",
+    "+trainer.check_val_every_n_epoch=13",
+    "module.test_chunk_frames=500",
+    "train=False",
+    "checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/e4_data/bilstm_n1_r2/checkpoints/epoch=948-step=8541.ckpt'"
+  ]
+}

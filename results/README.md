@@ -4,12 +4,12 @@ Small result files of every experiment run for the project (subject 89335547, co
 `logs/` on the lab machine with `rsync` (see "Updating" below). Model checkpoints (27 GB), saved emissions
 (12 GB) and the progress-bar stdout logs are **not** included; they stay on the lab machine.
 
-Exported 2026-12-05. The supplementary queue (`supp_frame`, `supp_days`) was still running at that time;
-runs without a `results.json` are unfinished.
+Exported 2026-12-05 after all queues had finished (the last supplementary run ended at 22:17 PST).
+Recurrent encoders also carry a `results_chunk4s.json` (4 s chunks), the protocol the paper uses for them.
 
 ## Quick start
 
-`summary/runs.csv` has one row per finished run (192 runs): windowed val CER, whole-session val CER (`valfull`),
+`summary/runs.csv` has one row per finished run (207 runs; whole-session decoding): windowed val CER, whole-session val CER (`valfull`),
 whole-session test CER, insertions / deletions / substitutions (named from the model's point of view), parameter
 count, epochs, optimizer steps, training minutes and the Hydra overrides of the run.
 
