@@ -1,0 +1,4 @@
+- model=conformer_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8

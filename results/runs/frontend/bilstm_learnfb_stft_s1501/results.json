@@ -1,0 +1,43 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.49802711606025696,
+      "val/CER": 13.181214332580566,
+      "val/IER": 2.9020824432373047,
+      "val/DER": 1.4621179103851318,
+      "val/SER": 8.81701374053955
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 13.08576488494873,
+      "valfull/IER": 2.365163564682007,
+      "valfull/DER": 1.56940758228302,
+      "valfull/SER": 9.151193618774414
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 13.594121932983398,
+      "test/IER": 2.053166151046753,
+      "test/DER": 1.5993083715438843,
+      "test/SER": 9.941646575927734
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/frontend/bilstm_learnfb_stft_s1501/checkpoints/epoch=72-step=8760.ckpt",
+  "num_params": 5716515,
+  "train_seconds": 1291.5901291370392,
+  "epochs_trained": 75,
+  "optimizer_steps": 9000,
+  "train_windows": 3835,
+  "train_minutes": 256.14329166666664,
+  "overrides": [
+    "model=bilstm_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "trainer.max_epochs=75",
+    "seed=1501",
+    "module.gpu_frontend.learnable_filterbank=stft"
+  ]
+}

@@ -1,0 +1,14 @@
+2026-12-03T13:10:02Z
+aa9e2d2
+ M config/transforms/gpu.yaml
+ M emg2qwerty/lightning.py
+ M emg2qwerty/modules.py
+ M emg2qwerty/tests/encoders_test.py
+ M scripts/make_jobs.py
+ M scripts/sync_to_lab.sh
+?? jobs/e1_tune.txt
+?? jobs/frontend.txt
+?? jobs/smoke4.txt
+?? scripts/lab/chain2.sh
+?? scripts/select_tuned.py
+cf0a009fd3de

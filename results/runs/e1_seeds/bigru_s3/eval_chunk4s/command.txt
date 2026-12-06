@@ -1,0 +1,1 @@
+/home/sci-lab/ece147a/env/bin/python -m emg2qwerty.train model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.test_chunk_frames=500 train=False checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/e1_seeds/bigru_s3/checkpoints/epoch=146-step=17640.ckpt' hydra.run.dir=/home/sci-lab/ece147a/emg2qwerty/logs/e1_seeds/bigru_s3/eval_chunk4s

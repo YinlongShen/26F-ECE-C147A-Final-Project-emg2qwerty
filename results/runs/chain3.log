@@ -1,0 +1,396 @@
+12-03 15:37:50 chain3: jobs/e3_resolution.txt
+12-03 15:37:50 skip  tds_hop16_s1501 (done)
+12-03 15:37:50 skip  tds_hop32_s1501 (done)
+12-03 15:37:50 skip  tds_hop8_s1501 (done)
+12-03 15:37:50 skip  tds_hop64_s1501 (done)
+12-03 15:37:50 skip  tds_fs1000_s1501 (done)
+12-03 15:37:50 skip  tds_fs500_s1501 (done)
+12-03 15:37:50 skip  tds_fs250_s1501 (done)
+12-03 15:37:50 skip  bilstm_hop16_s1501 (done)
+12-03 15:37:50 skip  bilstm_hop32_s1501 (done)
+12-03 15:37:50 skip  bilstm_hop8_s1501 (done)
+12-03 15:37:50 skip  bilstm_hop64_s1501 (done)
+12-03 15:37:50 skip  bilstm_fs1000_s1501 (done)
+12-03 15:37:50 skip  bilstm_fs500_s1501 (done)
+12-03 15:37:50 skip  bilstm_fs250_s1501 (done)
+12-03 15:37:50 skip  bilstm_lowpass1000_s1501 (done)
+12-03 15:37:50 skip  bilstm_lowpass500_s1501 (done)
+12-03 15:37:50 skip  bilstm_lowpass250_s1501 (done)
+12-03 15:37:50 skip  tds_hop16_s2 (done)
+12-03 15:37:50 skip  tds_hop32_s2 (done)
+12-03 15:37:50 skip  tds_hop8_s2 (done)
+12-03 15:37:50 skip  tds_hop64_s2 (done)
+12-03 15:37:50 skip  tds_fs1000_s2 (done)
+12-03 15:37:50 skip  tds_fs500_s2 (done)
+12-03 15:37:50 skip  tds_fs250_s2 (done)
+12-03 15:37:50 skip  bilstm_hop16_s2 (done)
+12-03 15:37:50 skip  bilstm_hop32_s2 (done)
+12-03 15:37:50 skip  bilstm_hop8_s2 (done)
+12-03 15:37:50 skip  bilstm_hop64_s2 (done)
+12-03 15:37:50 skip  bilstm_fs1000_s2 (done)
+12-03 15:37:50 skip  bilstm_fs500_s2 (done)
+12-03 15:37:50 skip  bilstm_fs250_s2 (done)
+12-03 15:37:50 start tds_bins17_s1501  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.keep_bins=17 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-03 15:52:11 end   tds_bins17_s1501  ok  14.3 min
+12-03 15:52:11 start bilstm_bins17_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.keep_bins=17 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-03 16:07:12 end   bilstm_bins17_s1501  ok  15.0 min
+12-03 16:07:12 start tds_bins17_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.gpu_frontend.keep_bins=17 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-03 16:21:32 end   tds_bins17_s2  ok  14.3 min
+12-03 16:21:32 start bilstm_bins17_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.gpu_frontend.keep_bins=17 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-03 16:36:33 end   bilstm_bins17_s2  ok  15.0 min
+12-03 16:36:33 skip  bilstm_notrim_s1501 (done)
+12-03 16:36:53 queue finished
+12-03 16:36:53 chain3: jobs/frontend.txt
+12-03 16:36:53 start tds_learnfb_stft_s1501  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.learnable_filterbank=stft
+12-03 16:58:14 end   tds_learnfb_stft_s1501  ok  21.4 min
+12-03 16:58:14 start bilstm_learnfb_stft_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.learnable_filterbank=stft
+12-03 17:19:55 end   bilstm_learnfb_stft_s1501  ok  21.7 min
+12-03 17:19:55 start bilstm_learnfb_random_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.learnable_filterbank=random
+12-03 17:41:57 end   bilstm_learnfb_random_s1501  ok  22.0 min
+12-03 17:41:57 start tds_learnfb_stft_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.gpu_frontend.learnable_filterbank=stft
+12-03 18:03:18 end   tds_learnfb_stft_s2  ok  21.4 min
+12-03 18:03:18 start bilstm_learnfb_stft_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.gpu_frontend.learnable_filterbank=stft
+12-03 18:25:19 end   bilstm_learnfb_stft_s2  ok  22.0 min
+12-03 18:25:19 start bilstm_learnfb_random_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.gpu_frontend.learnable_filterbank=random
+12-03 18:47:40 end   bilstm_learnfb_random_s2  ok  22.4 min
+12-03 18:48:00 queue finished
+12-03 18:48:00 chain3: jobs/e1_seeds.txt --only ^(tds|bilstm)_s
+12-03 18:48:00 start tds_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+12-03 19:19:02 end   tds_s2  ok  31.0 min
+12-03 19:19:02 start bilstm_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+12-03 19:51:04 end   bilstm_s2  ok  32.0 min
+12-03 19:51:04 start tds_s3  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+12-03 20:22:06 end   tds_s3  ok  31.0 min
+12-03 20:22:06 start bilstm_s3  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+12-03 20:54:07 end   bilstm_s3  ok  32.0 min
+12-03 20:54:27 queue finished
+12-03 20:54:27 chain3: jobs/e1_tune.txt
+12-03 20:54:27 start tds_125hz_specoff  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+12-03 21:09:48 end   tds_125hz_specoff  ok  15.3 min
+12-03 21:09:48 start tds_62hz_specoff  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.kernel_width=17 module.gpu_frontend.specaug=null
+12-03 21:18:29 end   tds_62hz_specoff  ok  8.7 min
+12-03 21:18:29 start tds_62hz_specon_fs1k  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 module.context_frames=[56,6] module.encoder.kernel_width=17 module.gpu_frontend.specaug.time_mask_param=12
+12-03 21:26:49 end   tds_62hz_specon_fs1k  ok  8.3 min
+12-03 21:26:49 start tds_125hz_specoff_fs1k  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug=null
+12-03 21:41:10 end   tds_125hz_specoff_fs1k  ok  14.3 min
+12-03 21:41:10 start tds_62hz_specoff_fs1k  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.encoder.kernel_width=17 module.gpu_frontend.specaug=null
+12-03 21:49:31 end   tds_62hz_specoff_fs1k  ok  8.3 min
+12-03 21:49:31 start bilstm_125hz_specoff  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+12-03 22:05:51 end   bilstm_125hz_specoff  ok  16.3 min
+12-03 22:05:51 start bilstm_62hz_specoff  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-03 22:16:32 end   bilstm_62hz_specoff  ok  10.7 min
+12-03 22:16:32 start bilstm_62hz_specon_fs1k  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+12-03 22:26:33 end   bilstm_62hz_specon_fs1k  ok  10.0 min
+12-03 22:26:33 start bilstm_125hz_specoff_fs1k  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug=null
+12-03 22:41:53 end   bilstm_125hz_specoff_fs1k  ok  15.3 min
+12-03 22:41:53 start bilstm_62hz_specoff_fs1k  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-03 22:51:54 end   bilstm_62hz_specoff_fs1k  ok  10.0 min
+12-03 22:51:54 start bigru_125hz_specon  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501
+12-03 23:08:35 end   bigru_125hz_specon  ok  16.7 min
+12-03 23:08:35 start bigru_62hz_specon  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+12-03 23:19:15 end   bigru_62hz_specon  ok  10.7 min
+12-03 23:19:15 start bigru_125hz_specoff  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+12-03 23:35:36 end   bigru_125hz_specoff  ok  16.3 min
+12-03 23:35:36 start bigru_62hz_specoff  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-03 23:45:57 end   bigru_62hz_specoff  ok  10.3 min
+12-03 23:45:57 start bigru_125hz_specon_fs1k  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-04 00:01:18 end   bigru_125hz_specon_fs1k  ok  15.3 min
+12-04 00:01:18 start bigru_62hz_specon_fs1k  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+12-04 00:11:18 end   bigru_62hz_specon_fs1k  ok  10.0 min
+12-04 00:11:18 start bigru_125hz_specoff_fs1k  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug=null
+12-04 00:26:39 end   bigru_125hz_specoff_fs1k  ok  15.3 min
+12-04 00:26:39 start bigru_62hz_specoff_fs1k  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 00:36:40 end   bigru_62hz_specoff_fs1k  ok  10.0 min
+12-04 00:36:40 start tds_bilstm_125hz_specon  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501
+12-04 00:55:21 end   tds_bilstm_125hz_specon  ok  18.7 min
+12-04 00:55:21 start tds_bilstm_62hz_specon  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_width=15 module.gpu_frontend.specaug.time_mask_param=12
+12-04 01:06:41 end   tds_bilstm_62hz_specon  ok  11.3 min
+12-04 01:06:41 start tds_bilstm_125hz_specoff  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+12-04 01:25:22 end   tds_bilstm_125hz_specoff  ok  18.7 min
+12-04 01:25:22 start tds_bilstm_62hz_specoff  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_width=15 module.gpu_frontend.specaug=null
+12-04 01:36:43 end   tds_bilstm_62hz_specoff  ok  11.3 min
+12-04 01:36:43 start tds_bilstm_125hz_specon_fs1k  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-04 01:54:04 end   tds_bilstm_125hz_specon_fs1k  ok  17.3 min
+12-04 01:54:04 start tds_bilstm_62hz_specon_fs1k  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 module.context_frames=[56,6] module.encoder.conv_kernel_width=15 module.gpu_frontend.specaug.time_mask_param=12
+12-04 02:04:44 end   tds_bilstm_62hz_specon_fs1k  ok  10.7 min
+12-04 02:04:44 start tds_bilstm_125hz_specoff_fs1k  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug=null
+12-04 02:21:45 end   tds_bilstm_125hz_specoff_fs1k  ok  17.0 min
+12-04 02:21:45 start tds_bilstm_62hz_specoff_fs1k  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.encoder.conv_kernel_width=15 module.gpu_frontend.specaug=null
+12-04 02:32:26 end   tds_bilstm_62hz_specoff_fs1k  ok  10.7 min
+12-04 02:32:26 start lstm_causal_125hz_specon  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501
+12-04 02:46:47 end   lstm_causal_125hz_specon  ok  14.3 min
+12-04 02:46:47 start lstm_causal_62hz_specon  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+12-04 02:55:47 end   lstm_causal_62hz_specon  ok  9.0 min
+12-04 02:55:47 start lstm_causal_125hz_specoff  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+12-04 03:09:48 end   lstm_causal_125hz_specoff  ok  14.0 min
+12-04 03:09:48 start lstm_causal_62hz_specoff  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 03:18:29 end   lstm_causal_62hz_specoff  ok  8.7 min
+12-04 03:18:29 start lstm_causal_125hz_specon_fs1k  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-04 03:31:29 end   lstm_causal_125hz_specon_fs1k  ok  13.0 min
+12-04 03:31:29 start lstm_causal_62hz_specon_fs1k  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 module.context_frames=[56,6] module.gpu_frontend.specaug.time_mask_param=12
+12-04 03:40:10 end   lstm_causal_62hz_specon_fs1k  ok  8.7 min
+12-04 03:40:10 start lstm_causal_125hz_specoff_fs1k  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug=null
+12-04 03:53:11 end   lstm_causal_125hz_specoff_fs1k  ok  13.0 min
+12-04 03:53:11 start lstm_causal_62hz_specoff_fs1k  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 04:01:51 end   lstm_causal_62hz_specoff_fs1k  ok  8.7 min
+12-04 04:01:51 start conformer_125hz_specon  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501
+12-04 04:20:12 end   conformer_125hz_specon  ok  18.3 min
+12-04 04:20:12 start conformer_62hz_specon  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_size=15 module.test_chunk_frames=250 module.gpu_frontend.specaug.time_mask_param=12
+12-04 04:31:13 end   conformer_62hz_specon  ok  11.0 min
+12-04 04:31:13 start conformer_125hz_specoff  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+12-04 04:49:14 end   conformer_125hz_specoff  ok  18.0 min
+12-04 04:49:14 start conformer_62hz_specoff  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_size=15 module.test_chunk_frames=250 module.gpu_frontend.specaug=null
+12-04 04:59:54 end   conformer_62hz_specoff  ok  10.7 min
+12-04 04:59:54 start conformer_125hz_specon_fs1k  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-04 05:16:35 end   conformer_125hz_specon_fs1k  ok  16.7 min
+12-04 05:16:35 start conformer_62hz_specon_fs1k  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 module.context_frames=[56,6] module.encoder.conv_kernel_size=15 module.test_chunk_frames=250 module.gpu_frontend.specaug.time_mask_param=12
+12-04 05:26:56 end   conformer_62hz_specon_fs1k  ok  10.3 min
+12-04 05:26:56 start conformer_125hz_specoff_fs1k  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug=null
+12-04 05:43:37 end   conformer_125hz_specoff_fs1k  ok  16.7 min
+12-04 05:43:37 start conformer_62hz_specoff_fs1k  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.encoder.conv_kernel_size=15 module.test_chunk_frames=250 module.gpu_frontend.specaug=null
+12-04 05:53:57 end   conformer_62hz_specoff_fs1k  ok  10.3 min
+12-04 05:53:57 start transformer_125hz_specon  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501
+12-04 06:09:58 end   transformer_125hz_specon  ok  16.0 min
+12-04 06:09:58 start transformer_62hz_specon  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.test_chunk_frames=250 module.gpu_frontend.specaug.time_mask_param=12
+12-04 06:19:19 end   transformer_62hz_specon  ok  9.3 min
+12-04 06:19:19 start transformer_125hz_specoff  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null
+12-04 06:35:20 end   transformer_125hz_specoff  ok  16.0 min
+12-04 06:35:20 start transformer_62hz_specoff  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.test_chunk_frames=250 module.gpu_frontend.specaug=null
+12-04 06:44:40 end   transformer_62hz_specoff  ok  9.3 min
+12-04 06:44:40 start transformer_125hz_specon_fs1k  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-04 06:59:21 end   transformer_125hz_specon_fs1k  ok  14.7 min
+12-04 06:59:21 start transformer_62hz_specon_fs1k  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 module.context_frames=[56,6] module.test_chunk_frames=250 module.gpu_frontend.specaug.time_mask_param=12
+12-04 07:08:21 end   transformer_62hz_specon_fs1k  ok  9.0 min
+12-04 07:08:21 start transformer_125hz_specoff_fs1k  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug=null
+12-04 07:23:02 end   transformer_125hz_specoff_fs1k  ok  14.7 min
+12-04 07:23:02 start transformer_62hz_specoff_fs1k  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.test_chunk_frames=250 module.gpu_frontend.specaug=null
+12-04 07:31:43 end   transformer_62hz_specoff_fs1k  ok  8.7 min
+12-04 07:32:03 queue finished
+12-04 07:32:03 chain3: jobs/e1_tune.txt
+12-04 07:32:03 skip  tds_125hz_specoff (done)
+12-04 07:32:03 skip  tds_62hz_specoff (done)
+12-04 07:32:03 skip  tds_62hz_specon_fs1k (done)
+12-04 07:32:03 skip  tds_125hz_specoff_fs1k (done)
+12-04 07:32:03 skip  tds_62hz_specoff_fs1k (done)
+12-04 07:32:03 skip  bilstm_125hz_specoff (done)
+12-04 07:32:03 skip  bilstm_62hz_specoff (done)
+12-04 07:32:03 skip  bilstm_62hz_specon_fs1k (done)
+12-04 07:32:03 skip  bilstm_125hz_specoff_fs1k (done)
+12-04 07:32:03 skip  bilstm_62hz_specoff_fs1k (done)
+12-04 07:32:03 skip  bigru_125hz_specon (done)
+12-04 07:32:03 skip  bigru_62hz_specon (done)
+12-04 07:32:03 skip  bigru_125hz_specoff (done)
+12-04 07:32:03 skip  bigru_62hz_specoff (done)
+12-04 07:32:03 skip  bigru_125hz_specon_fs1k (done)
+12-04 07:32:03 skip  bigru_62hz_specon_fs1k (done)
+12-04 07:32:03 skip  bigru_125hz_specoff_fs1k (done)
+12-04 07:32:03 skip  bigru_62hz_specoff_fs1k (done)
+12-04 07:32:03 skip  tds_bilstm_125hz_specon (done)
+12-04 07:32:03 skip  tds_bilstm_62hz_specon (done)
+12-04 07:32:03 skip  tds_bilstm_125hz_specoff (done)
+12-04 07:32:03 skip  tds_bilstm_62hz_specoff (done)
+12-04 07:32:03 skip  tds_bilstm_125hz_specon_fs1k (done)
+12-04 07:32:03 skip  tds_bilstm_62hz_specon_fs1k (done)
+12-04 07:32:03 skip  tds_bilstm_125hz_specoff_fs1k (done)
+12-04 07:32:03 skip  tds_bilstm_62hz_specoff_fs1k (done)
+12-04 07:32:03 skip  lstm_causal_125hz_specon (done)
+12-04 07:32:03 skip  lstm_causal_62hz_specon (done)
+12-04 07:32:03 skip  lstm_causal_125hz_specoff (done)
+12-04 07:32:03 skip  lstm_causal_62hz_specoff (done)
+12-04 07:32:03 skip  lstm_causal_125hz_specon_fs1k (done)
+12-04 07:32:03 skip  lstm_causal_62hz_specon_fs1k (done)
+12-04 07:32:03 skip  lstm_causal_125hz_specoff_fs1k (done)
+12-04 07:32:03 skip  lstm_causal_62hz_specoff_fs1k (done)
+12-04 07:32:03 skip  conformer_125hz_specon (done)
+12-04 07:32:03 skip  conformer_62hz_specon (done)
+12-04 07:32:03 skip  conformer_125hz_specoff (done)
+12-04 07:32:03 skip  conformer_62hz_specoff (done)
+12-04 07:32:03 skip  conformer_125hz_specon_fs1k (done)
+12-04 07:32:03 skip  conformer_62hz_specon_fs1k (done)
+12-04 07:32:03 skip  conformer_125hz_specoff_fs1k (done)
+12-04 07:32:03 skip  conformer_62hz_specoff_fs1k (done)
+12-04 07:32:03 skip  transformer_125hz_specon (done)
+12-04 07:32:03 skip  transformer_62hz_specon (done)
+12-04 07:32:03 skip  transformer_125hz_specoff (done)
+12-04 07:32:03 skip  transformer_62hz_specoff (done)
+12-04 07:32:03 skip  transformer_125hz_specon_fs1k (done)
+12-04 07:32:03 skip  transformer_62hz_specon_fs1k (done)
+12-04 07:32:03 skip  transformer_125hz_specoff_fs1k (done)
+12-04 07:32:03 skip  transformer_62hz_specoff_fs1k (done)
+12-04 07:32:23 queue finished
+12-04 07:32:23 chain3: selecting tuned configs on val
+tds          -> 62hz_specoff       (2 kHz grid only: 62hz_specoff)  125hz_specon=18.32  62hz_specon=18.04  125hz_specoff=17.62  62hz_specoff=16.58  125hz_specon_fs1k=17.75  62hz_specon_fs1k=17.48  125hz_specoff_fs1k=16.82  62hz_specoff_fs1k=16.64
+bilstm       -> 62hz_specoff_fs1k  (2 kHz grid only: 62hz_specoff)  125hz_specon=15.36  62hz_specon=13.06  125hz_specoff=14.15  62hz_specoff=12.8  125hz_specon_fs1k=13.9  62hz_specon_fs1k=12.05  125hz_specoff_fs1k=12.67  62hz_specoff_fs1k=11.83
+bigru        -> 62hz_specoff_fs1k  (2 kHz grid only: 62hz_specoff)  125hz_specon=16.58  62hz_specon=13.22  125hz_specoff=15.03  62hz_specoff=12.69  125hz_specon_fs1k=13.75  62hz_specon_fs1k=11.98  125hz_specoff_fs1k=13.15  62hz_specoff_fs1k=11.78
+tds_bilstm   -> 62hz_specon_fs1k   (2 kHz grid only: 62hz_specoff)  125hz_specon=13.99  62hz_specon=14.28  125hz_specoff=12.62  62hz_specoff=12.56  125hz_specon_fs1k=13.24  62hz_specon_fs1k=11.83  125hz_specoff_fs1k=13.42  62hz_specoff_fs1k=12.95
+lstm_causal  -> 62hz_specoff_fs1k  (2 kHz grid only: 62hz_specoff)  125hz_specon=26.11  62hz_specon=21.07  125hz_specoff=22.06  62hz_specoff=19.34  125hz_specon_fs1k=24.09  62hz_specon_fs1k=17.93  125hz_specoff_fs1k=21.66  62hz_specoff_fs1k=17.86
+conformer    -> 62hz_specon        (2 kHz grid only: 62hz_specon)  125hz_specon=13.66  62hz_specon=12.14  125hz_specoff=13.97  62hz_specoff=12.53  125hz_specon_fs1k=14.3  62hz_specon_fs1k=12.89  125hz_specoff_fs1k=12.98  62hz_specoff_fs1k=12.38
+transformer  -> 62hz_specoff       (2 kHz grid only: 62hz_specoff)  125hz_specon=21.97  62hz_specon=18.55  125hz_specoff=21.4  62hz_specoff=16.6  125hz_specon_fs1k=23.76  62hz_specon_fs1k=17.42  125hz_specoff_fs1k=23.23  62hz_specoff_fs1k=17.55
+wrote jobs/e1_final.txt (21 runs)
+12-04 07:32:23 chain3: jobs/e1_final.txt
+12-04 07:32:23 start tds_tuned_s1501  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.kernel_width=17 module.gpu_frontend.specaug=null
+12-04 07:49:04 end   tds_tuned_s1501  ok  16.7 min
+12-04 07:49:04 start tds_tuned_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.kernel_width=17 module.gpu_frontend.specaug=null
+12-04 08:06:05 end   tds_tuned_s2  ok  17.0 min
+12-04 08:06:05 start tds_tuned_s3  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.kernel_width=17 module.gpu_frontend.specaug=null
+12-04 08:22:46 end   tds_tuned_s3  ok  16.7 min
+12-04 08:22:46 start bilstm_tuned_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 08:41:47 end   bilstm_tuned_s1501  ok  19.0 min
+12-04 08:41:47 start bilstm_tuned_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 09:00:48 end   bilstm_tuned_s2  ok  19.0 min
+12-04 09:00:48 start bilstm_tuned_s3  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 09:19:49 end   bilstm_tuned_s3  ok  19.0 min
+12-04 09:19:49 start bigru_tuned_s1501  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 09:38:50 end   bigru_tuned_s1501  ok  19.0 min
+12-04 09:38:50 start bigru_tuned_s2  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 09:58:31 end   bigru_tuned_s2  ok  19.7 min
+12-04 09:58:31 start bigru_tuned_s3  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 10:17:52 end   bigru_tuned_s3  ok  19.4 min
+12-04 10:17:52 start tds_bilstm_tuned_s1501  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 module.context_frames=[56,6] module.encoder.conv_kernel_width=15 module.gpu_frontend.specaug.time_mask_param=12
+12-04 10:38:53 end   tds_bilstm_tuned_s1501  ok  21.0 min
+12-04 10:38:53 start tds_bilstm_tuned_s2  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 module.context_frames=[56,6] module.encoder.conv_kernel_width=15 module.gpu_frontend.specaug.time_mask_param=12
+12-04 11:00:14 end   tds_bilstm_tuned_s2  ok  21.4 min
+12-04 11:00:14 start tds_bilstm_tuned_s3  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 module.context_frames=[56,6] module.encoder.conv_kernel_width=15 module.gpu_frontend.specaug.time_mask_param=12
+12-04 11:21:16 end   tds_bilstm_tuned_s3  ok  21.0 min
+12-04 11:21:16 start lstm_causal_tuned_s1501  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 11:38:37 end   lstm_causal_tuned_s1501  ok  17.3 min
+12-04 11:38:37 start lstm_causal_tuned_s2  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 11:55:38 end   lstm_causal_tuned_s2  ok  17.0 min
+12-04 11:55:38 start lstm_causal_tuned_s3  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=16 module.in_features=272 module.context_frames=[56,6] module.gpu_frontend.specaug=null
+12-04 12:12:39 end   lstm_causal_tuned_s3  ok  17.0 min
+12-04 12:12:39 start conformer_tuned_s1501  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_size=15 module.test_chunk_frames=250 module.gpu_frontend.specaug.time_mask_param=12
+12-04 12:34:20 end   conformer_tuned_s1501  ok  21.7 min
+12-04 12:34:20 start conformer_tuned_s2  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_size=15 module.test_chunk_frames=250 module.gpu_frontend.specaug.time_mask_param=12
+12-04 12:56:01 end   conformer_tuned_s2  ok  21.7 min
+12-04 12:56:01 start conformer_tuned_s3  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.encoder.conv_kernel_size=15 module.test_chunk_frames=250 module.gpu_frontend.specaug.time_mask_param=12
+12-04 13:17:22 end   conformer_tuned_s3  ok  21.4 min
+12-04 13:17:22 start transformer_tuned_s1501  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.test_chunk_frames=250 module.gpu_frontend.specaug=null
+12-04 13:35:43 end   transformer_tuned_s1501  ok  18.3 min
+12-04 13:35:43 start transformer_tuned_s2  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.test_chunk_frames=250 module.gpu_frontend.specaug=null
+12-04 13:54:04 end   transformer_tuned_s2  ok  18.4 min
+12-04 13:54:04 start transformer_tuned_s3  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.hop_length=32 module.context_frames=[56,6] module.test_chunk_frames=250 module.gpu_frontend.specaug=null
+12-04 14:12:25 end   transformer_tuned_s3  ok  18.4 min
+12-04 14:12:45 queue finished
+12-04 14:12:45 chain3: jobs/e1_seeds.txt
+12-04 14:12:45 skip  tds_s2 (done)
+12-04 14:12:45 skip  bilstm_s2 (done)
+12-04 14:12:45 start bigru_s2  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+12-04 14:46:07 end   bigru_s2  ok  33.4 min
+12-04 14:46:07 start tds_bilstm_s2  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+12-04 15:22:49 end   tds_bilstm_s2  ok  36.7 min
+12-04 15:22:49 start lstm_causal_s2  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+12-04 15:50:51 end   lstm_causal_s2  ok  28.0 min
+12-04 15:50:51 start conformer_s2  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+12-04 16:27:13 end   conformer_s2  ok  36.4 min
+12-04 16:27:13 start transformer_s2  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2
+12-04 16:58:54 end   transformer_s2  ok  31.7 min
+12-04 16:58:54 skip  tds_s3 (done)
+12-04 16:58:54 skip  bilstm_s3 (done)
+12-04 16:58:54 start bigru_s3  model=bigru_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+12-04 17:31:56 end   bigru_s3  ok  33.0 min
+12-04 17:31:56 start tds_bilstm_s3  model=tds_bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+12-04 18:08:58 end   tds_bilstm_s3  ok  37.0 min
+12-04 18:08:58 start lstm_causal_s3  model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+12-04 18:36:40 end   lstm_causal_s3  ok  27.7 min
+12-04 18:36:40 start conformer_s3  model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+12-04 19:13:02 end   conformer_s3  ok  36.4 min
+12-04 19:13:02 start transformer_s3  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3
+12-04 19:44:44 end   transformer_s3  ok  31.7 min
+12-04 19:45:04 queue finished
+12-04 19:45:04 chain3: jobs/e4_data.txt
+12-04 19:45:04 start tds_n1_r0  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[12] trainer.max_epochs=1286 lr_scheduler.scheduler.warmup_epochs=171 +trainer.check_val_every_n_epoch=17
+12-04 20:06:05 end   tds_n1_r0  ok  21.0 min
+12-04 20:06:05 start bilstm_n1_r0  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[12] trainer.max_epochs=1286 lr_scheduler.scheduler.warmup_epochs=171 +trainer.check_val_every_n_epoch=17
+12-04 20:27:06 end   bilstm_n1_r0  ok  21.0 min
+12-04 20:27:06 start transformer_n1_r0  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[12] trainer.max_epochs=1286 lr_scheduler.scheduler.warmup_epochs=171 +trainer.check_val_every_n_epoch=17
+12-04 20:48:27 end   transformer_n1_r0  ok  21.4 min
+12-04 20:48:27 start tds_n1_r1  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[13] trainer.max_epochs=1286 lr_scheduler.scheduler.warmup_epochs=171 +trainer.check_val_every_n_epoch=17
+12-04 21:08:48 end   tds_n1_r1  ok  20.4 min
+12-04 21:08:48 start bilstm_n1_r1  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[13] trainer.max_epochs=1286 lr_scheduler.scheduler.warmup_epochs=171 +trainer.check_val_every_n_epoch=17
+12-04 21:29:29 end   bilstm_n1_r1  ok  20.7 min
+12-04 21:29:29 start transformer_n1_r1  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[13] trainer.max_epochs=1286 lr_scheduler.scheduler.warmup_epochs=171 +trainer.check_val_every_n_epoch=17
+12-04 21:50:31 end   transformer_n1_r1  ok  21.0 min
+12-04 21:50:31 start tds_n1_r2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[1] trainer.max_epochs=1000 lr_scheduler.scheduler.warmup_epochs=133 +trainer.check_val_every_n_epoch=13
+12-04 22:10:12 end   tds_n1_r2  ok  19.7 min
+12-04 22:10:12 start bilstm_n1_r2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[1] trainer.max_epochs=1000 lr_scheduler.scheduler.warmup_epochs=133 +trainer.check_val_every_n_epoch=13
+12-04 22:30:33 end   bilstm_n1_r2  ok  20.4 min
+12-04 22:30:33 start transformer_n1_r2  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[1] trainer.max_epochs=1000 lr_scheduler.scheduler.warmup_epochs=133 +trainer.check_val_every_n_epoch=13
+12-04 22:50:54 end   transformer_n1_r2  ok  20.4 min
+12-04 22:50:54 start tds_n2_r0  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[8,15] trainer.max_epochs=600 lr_scheduler.scheduler.warmup_epochs=80 +trainer.check_val_every_n_epoch=8
+12-04 23:09:35 end   tds_n2_r0  ok  18.7 min
+12-04 23:09:35 start bilstm_n2_r0  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[8,15] trainer.max_epochs=600 lr_scheduler.scheduler.warmup_epochs=80 +trainer.check_val_every_n_epoch=8
+12-04 23:28:56 end   bilstm_n2_r0  ok  19.4 min
+12-04 23:28:56 start transformer_n2_r0  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[8,15] trainer.max_epochs=600 lr_scheduler.scheduler.warmup_epochs=80 +trainer.check_val_every_n_epoch=8
+12-04 23:47:57 end   transformer_n2_r0  ok  19.0 min
+12-04 23:47:57 start tds_n2_r1  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[6,15] trainer.max_epochs=600 lr_scheduler.scheduler.warmup_epochs=80 +trainer.check_val_every_n_epoch=8
+12-05 00:07:18 end   tds_n2_r1  ok  19.4 min
+12-05 00:07:18 start bilstm_n2_r1  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[6,15] trainer.max_epochs=600 lr_scheduler.scheduler.warmup_epochs=80 +trainer.check_val_every_n_epoch=8
+12-05 00:27:39 end   bilstm_n2_r1  ok  20.4 min
+12-05 00:27:39 start transformer_n2_r1  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[6,15] trainer.max_epochs=600 lr_scheduler.scheduler.warmup_epochs=80 +trainer.check_val_every_n_epoch=8
+12-05 00:48:00 end   transformer_n2_r1  ok  20.4 min
+12-05 00:48:00 start tds_n2_r2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[7,9] trainer.max_epochs=529 lr_scheduler.scheduler.warmup_epochs=71 +trainer.check_val_every_n_epoch=7
+12-05 01:07:01 end   tds_n2_r2  ok  19.0 min
+12-05 01:07:01 start bilstm_n2_r2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[7,9] trainer.max_epochs=529 lr_scheduler.scheduler.warmup_epochs=71 +trainer.check_val_every_n_epoch=7
+12-05 01:28:03 end   bilstm_n2_r2  ok  21.0 min
+12-05 01:28:03 start transformer_n2_r2  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[7,9] trainer.max_epochs=529 lr_scheduler.scheduler.warmup_epochs=71 +trainer.check_val_every_n_epoch=7
+12-05 01:48:24 end   transformer_n2_r2  ok  20.4 min
+12-05 01:48:24 start tds_n4_r0  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[3,8,9,11] trainer.max_epochs=310 lr_scheduler.scheduler.warmup_epochs=41 +trainer.check_val_every_n_epoch=4
+12-05 02:05:45 end   tds_n4_r0  ok  17.3 min
+12-05 02:05:45 start bilstm_n4_r0  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[3,8,9,11] trainer.max_epochs=310 lr_scheduler.scheduler.warmup_epochs=41 +trainer.check_val_every_n_epoch=4
+12-05 02:24:46 end   bilstm_n4_r0  ok  19.0 min
+12-05 02:24:46 start transformer_n4_r0  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[3,8,9,11] trainer.max_epochs=310 lr_scheduler.scheduler.warmup_epochs=41 +trainer.check_val_every_n_epoch=4
+12-05 02:42:47 end   transformer_n4_r0  ok  18.0 min
+12-05 02:42:47 start tds_n4_r1  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[2,4,12,15] trainer.max_epochs=321 lr_scheduler.scheduler.warmup_epochs=43 +trainer.check_val_every_n_epoch=4
+12-05 03:00:28 end   tds_n4_r1  ok  17.7 min
+12-05 03:00:28 start bilstm_n4_r1  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[2,4,12,15] trainer.max_epochs=321 lr_scheduler.scheduler.warmup_epochs=43 +trainer.check_val_every_n_epoch=4
+12-05 03:23:49 end   bilstm_n4_r1  ok  23.4 min
+12-05 03:23:49 start transformer_n4_r1  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[2,4,12,15] trainer.max_epochs=321 lr_scheduler.scheduler.warmup_epochs=43 +trainer.check_val_every_n_epoch=4
+12-05 03:44:10 end   transformer_n4_r1  ok  20.4 min
+12-05 03:44:10 start tds_n4_r2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[3,4,9,12] trainer.max_epochs=321 lr_scheduler.scheduler.warmup_epochs=43 +trainer.check_val_every_n_epoch=4
+12-05 04:02:31 end   tds_n4_r2  ok  18.4 min
+12-05 04:02:31 start bilstm_n4_r2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[3,4,9,12] trainer.max_epochs=321 lr_scheduler.scheduler.warmup_epochs=43 +trainer.check_val_every_n_epoch=4
+12-05 04:25:33 end   bilstm_n4_r2  ok  23.0 min
+12-05 04:25:33 start transformer_n4_r2  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[3,4,9,12] trainer.max_epochs=321 lr_scheduler.scheduler.warmup_epochs=43 +trainer.check_val_every_n_epoch=4
+12-05 04:44:54 end   transformer_n4_r2  ok  19.4 min
+12-05 04:44:54 start tds_n8_r0  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[1,4,5,7,10,11,13,15] trainer.max_epochs=148 lr_scheduler.scheduler.warmup_epochs=20 +trainer.check_val_every_n_epoch=2
+12-05 05:01:55 end   tds_n8_r0  ok  17.0 min
+12-05 05:01:55 start bilstm_n8_r0  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[1,4,5,7,10,11,13,15] trainer.max_epochs=148 lr_scheduler.scheduler.warmup_epochs=20 +trainer.check_val_every_n_epoch=2
+12-05 05:23:16 end   bilstm_n8_r0  ok  21.4 min
+12-05 05:23:16 start transformer_n8_r0  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[1,4,5,7,10,11,13,15] trainer.max_epochs=148 lr_scheduler.scheduler.warmup_epochs=20 +trainer.check_val_every_n_epoch=2
+12-05 05:40:57 end   transformer_n8_r0  ok  17.7 min
+12-05 05:40:57 start tds_n8_r1  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[3,5,6,8,9,10,14,15] trainer.max_epochs=150 lr_scheduler.scheduler.warmup_epochs=20 +trainer.check_val_every_n_epoch=2
+12-05 05:57:38 end   tds_n8_r1  ok  16.7 min
+12-05 05:57:38 start bilstm_n8_r1  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[3,5,6,8,9,10,14,15] trainer.max_epochs=150 lr_scheduler.scheduler.warmup_epochs=20 +trainer.check_val_every_n_epoch=2
+12-05 06:19:19 end   bilstm_n8_r1  ok  21.7 min
+12-05 06:19:19 start transformer_n8_r1  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[3,5,6,8,9,10,14,15] trainer.max_epochs=150 lr_scheduler.scheduler.warmup_epochs=20 +trainer.check_val_every_n_epoch=2
+12-05 06:37:00 end   transformer_n8_r1  ok  17.7 min
+12-05 06:37:00 start tds_n8_r2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[0,4,7,8,10,12,13,15] trainer.max_epochs=150 lr_scheduler.scheduler.warmup_epochs=20 +trainer.check_val_every_n_epoch=2
+12-05 06:53:41 end   tds_n8_r2  ok  16.7 min
+12-05 06:53:41 start bilstm_n8_r2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[0,4,7,8,10,12,13,15] trainer.max_epochs=150 lr_scheduler.scheduler.warmup_epochs=20 +trainer.check_val_every_n_epoch=2
+12-05 07:15:23 end   bilstm_n8_r2  ok  21.7 min
+12-05 07:15:23 start transformer_n8_r2  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[0,4,7,8,10,12,13,15] trainer.max_epochs=150 lr_scheduler.scheduler.warmup_epochs=20 +trainer.check_val_every_n_epoch=2
+12-05 07:33:04 end   transformer_n8_r2  ok  17.7 min
+12-05 07:33:04 start tds_n16  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 trainer.max_epochs=75 lr_scheduler.scheduler.warmup_epochs=10 +trainer.check_val_every_n_epoch=1
+12-05 07:49:45 end   tds_n16  ok  16.7 min
+12-05 07:49:45 start bilstm_n16  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 trainer.max_epochs=75 lr_scheduler.scheduler.warmup_epochs=10 +trainer.check_val_every_n_epoch=1
+12-05 08:12:06 end   bilstm_n16  ok  22.4 min
+12-05 08:12:06 start transformer_n16  model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 trainer.max_epochs=75 lr_scheduler.scheduler.warmup_epochs=10 +trainer.check_val_every_n_epoch=1
+12-05 08:28:47 end   transformer_n16  ok  16.7 min
+12-05 08:28:47 start bilstm_july6_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[3,4,5,9,13,15] trainer.max_epochs=214 lr_scheduler.scheduler.warmup_epochs=29 +trainer.check_val_every_n_epoch=3
+12-05 08:52:29 end   bilstm_july6_s1501  ok  23.7 min
+12-05 08:52:29 start bilstm_june6_notestday_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[0,2,6,8,12,14] trainer.max_epochs=196 lr_scheduler.scheduler.warmup_epochs=26 +trainer.check_val_every_n_epoch=3
+12-05 09:16:10 end   bilstm_june6_notestday_s1501  ok  23.7 min
+12-05 09:16:10 start bilstm_june6_testday_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[0,1,6,7,8,14] trainer.max_epochs=180 lr_scheduler.scheduler.warmup_epochs=24 +trainer.check_val_every_n_epoch=2
+12-05 09:39:51 end   bilstm_june6_testday_s1501  ok  23.7 min
+12-05 09:39:51 start bilstm_mixed6_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 train_session_subset=[0,3,6,9,12,13] trainer.max_epochs=205 lr_scheduler.scheduler.warmup_epochs=27 +trainer.check_val_every_n_epoch=3
+12-05 10:02:13 end   bilstm_mixed6_s1501  ok  22.4 min
+12-05 10:02:13 start bilstm_july6_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 train_session_subset=[3,4,5,9,13,15] trainer.max_epochs=214 lr_scheduler.scheduler.warmup_epochs=29 +trainer.check_val_every_n_epoch=3
+12-05 10:19:13 end   bilstm_july6_s2  ok  17.0 min
+12-05 10:19:13 start bilstm_june6_notestday_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 train_session_subset=[0,2,6,8,12,14] trainer.max_epochs=196 lr_scheduler.scheduler.warmup_epochs=26 +trainer.check_val_every_n_epoch=3
+12-05 10:36:14 end   bilstm_june6_notestday_s2  ok  17.0 min
+12-05 10:36:14 start bilstm_june6_testday_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 train_session_subset=[0,1,6,7,8,14] trainer.max_epochs=180 lr_scheduler.scheduler.warmup_epochs=24 +trainer.check_val_every_n_epoch=2
+12-05 10:53:15 end   bilstm_june6_testday_s2  ok  17.0 min
+12-05 10:53:15 start bilstm_mixed6_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 train_session_subset=[0,3,6,9,12,13] trainer.max_epochs=205 lr_scheduler.scheduler.warmup_epochs=27 +trainer.check_val_every_n_epoch=3
+12-05 11:10:16 end   bilstm_mixed6_s2  ok  17.0 min
+12-05 11:10:36 queue finished
+12-05 11:10:36 chain3: all done

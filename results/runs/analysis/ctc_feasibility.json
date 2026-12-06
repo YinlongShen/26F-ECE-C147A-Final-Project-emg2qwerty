@@ -1,0 +1,73 @@
+{
+ "sessions": 16,
+ "windows": 3835,
+ "keys": 72503,
+ "adjacent_repeats": 2556,
+ "keys_per_window": {
+  "mean": 19.572099087353326,
+  "p99": 30.0,
+  "max": 36
+ },
+ "by_hop": {
+  "8": {
+   "frame_rate_hz": 250.0,
+   "trim": {
+    "typical_frames": 995,
+    "infeasible_windows": 0,
+    "max_fill": 0.036180904522613064,
+    "p99_fill": 0.03015075376884422
+   },
+   "tds": {
+    "typical_frames": 995,
+    "infeasible_windows": 0,
+    "max_fill": 0.036180904522613064,
+    "p99_fill": 0.03015075376884422
+   }
+  },
+  "16": {
+   "frame_rate_hz": 125.0,
+   "trim": {
+    "typical_frames": 498,
+    "infeasible_windows": 0,
+    "max_fill": 0.07228915662650602,
+    "p99_fill": 0.060240963855421686
+   },
+   "tds": {
+    "typical_frames": 498,
+    "infeasible_windows": 0,
+    "max_fill": 0.07228915662650602,
+    "p99_fill": 0.060240963855421686
+   }
+  },
+  "32": {
+   "frame_rate_hz": 62.5,
+   "trim": {
+    "typical_frames": 249,
+    "infeasible_windows": 0,
+    "max_fill": 0.14457831325301204,
+    "p99_fill": 0.12048192771084337
+   },
+   "tds": {
+    "typical_frames": 247,
+    "infeasible_windows": 0,
+    "max_fill": 0.145748987854251,
+    "p99_fill": 0.1214574898785425
+   }
+  },
+  "64": {
+   "frame_rate_hz": 31.25,
+   "trim": {
+    "typical_frames": 125,
+    "infeasible_windows": 0,
+    "max_fill": 0.288,
+    "p99_fill": 0.24
+   },
+   "tds": {
+    "typical_frames": 124,
+    "infeasible_windows": 0,
+    "max_fill": 0.2903225806451613,
+    "p99_fill": 0.24193548387096775
+   }
+  }
+ }
+}

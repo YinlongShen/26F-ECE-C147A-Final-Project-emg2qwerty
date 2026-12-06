@@ -1,0 +1,1 @@
+{"frozen": "2026-12-05T13:32:25-08:00", "final_system": "logs/ensemble/conformer3_logprob", "selected_by": "whole-session val CER with beam+LM", "val_CER": 5.88}

@@ -1,0 +1,42 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.5579025745391846,
+      "val/CER": 14.86486530303955,
+      "val/IER": 2.835622549057007,
+      "val/DER": 1.6836508512496948,
+      "val/SER": 10.34559154510498
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 13.992042541503906,
+      "valfull/IER": 2.2546420097351074,
+      "valfull/DER": 1.56940758228302,
+      "valfull/SER": 10.16799259185791
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 15.755349159240723,
+      "test/IER": 2.2044520378112793,
+      "test/DER": 1.42641019821167,
+      "test/SER": 12.124486923217773
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/e1_tune/tds_bilstm_125hz_specon/checkpoints/epoch=65-step=7920.ckpt",
+  "num_params": 6539603,
+  "train_seconds": 1105.7153630256653,
+  "epochs_trained": 75,
+  "optimizer_steps": 9000,
+  "train_windows": 3835,
+  "train_minutes": 256.14329166666664,
+  "overrides": [
+    "model=tds_bilstm_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "trainer.max_epochs=75",
+    "seed=1501"
+  ]
+}

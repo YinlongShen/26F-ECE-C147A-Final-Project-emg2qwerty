@@ -1,0 +1,9 @@
+- model=transformer_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- seed=1501
+- train_session_subset=[1,4,5,7,10,11,13,15]
+- trainer.max_epochs=148
+- lr_scheduler.scheduler.warmup_epochs=20
+- +trainer.check_val_every_n_epoch=2

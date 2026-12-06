@@ -1,0 +1,45 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.46687522530555725,
+      "val/CER": 14.399645805358887,
+      "val/IER": 3.610988140106201,
+      "val/DER": 1.6614975929260254,
+      "val/SER": 9.12716007232666
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 13.594164848327637,
+      "valfull/IER": 3.2935454845428467,
+      "valfull/DER": 1.6357206106185913,
+      "valfull/SER": 8.664897918701172
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 15.841797828674316,
+      "test/IER": 3.8685972690582275,
+      "test/DER": 1.7938188314437866,
+      "test/SER": 10.17938232421875
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/e1_final/transformer_tuned_s3/checkpoints/epoch=138-step=16680.ckpt",
+  "num_params": 5367715,
+  "train_seconds": 1088.0474417209625,
+  "epochs_trained": 150,
+  "optimizer_steps": 18000,
+  "train_windows": 3835,
+  "train_minutes": 256.14329166666664,
+  "overrides": [
+    "model=transformer_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "seed=3",
+    "module.gpu_frontend.hop_length=32",
+    "module.context_frames=[56,6]",
+    "module.test_chunk_frames=250",
+    "module.gpu_frontend.specaug=null"
+  ]
+}

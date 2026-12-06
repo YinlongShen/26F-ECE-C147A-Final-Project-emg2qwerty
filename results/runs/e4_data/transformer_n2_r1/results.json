@@ -1,0 +1,45 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 1.4212340116500854,
+      "val/CER": 33.229949951171875,
+      "val/IER": 11.896322250366211,
+      "val/DER": 2.1267168521881104,
+      "val/SER": 19.206911087036133
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 32.75862121582031,
+      "valfull/IER": 11.91423511505127,
+      "valfull/DER": 1.8788682222366333,
+      "valfull/SER": 18.965517044067383
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 35.11994934082031,
+      "test/IER": 8.947482109069824,
+      "test/DER": 3.9982709884643555,
+      "test/SER": 22.1741943359375
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/e4_data/transformer_n2_r1/checkpoints/epoch=599-step=9000.ckpt",
+  "num_params": 5367715,
+  "train_seconds": 1199.571683883667,
+  "epochs_trained": 600,
+  "optimizer_steps": 9000,
+  "train_windows": 478,
+  "train_minutes": 31.888716666666667,
+  "overrides": [
+    "model=transformer_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "seed=1501",
+    "train_session_subset=[6,15]",
+    "trainer.max_epochs=600",
+    "lr_scheduler.scheduler.warmup_epochs=80",
+    "+trainer.check_val_every_n_epoch=8"
+  ]
+}

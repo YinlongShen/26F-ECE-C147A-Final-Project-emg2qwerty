@@ -1,0 +1,7 @@
+- model=bilstm_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- trainer.max_epochs=75
+- seed=1501
+- module.gpu_frontend.learnable_filterbank=stft

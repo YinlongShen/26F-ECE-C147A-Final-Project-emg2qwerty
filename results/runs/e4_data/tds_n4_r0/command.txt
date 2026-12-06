@@ -1,0 +1,1 @@
+/home/sci-lab/ece147a/env/bin/python -m emg2qwerty.train model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 'train_session_subset=[3,8,9,11]' trainer.max_epochs=310 lr_scheduler.scheduler.warmup_epochs=41 +trainer.check_val_every_n_epoch=4 hydra.run.dir=/home/sci-lab/ece147a/emg2qwerty/logs/e4_data/tds_n4_r0

@@ -1,0 +1,52 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.7271610498428345,
+      "val/CER": 21.222862243652344,
+      "val/IER": 4.585733413696289,
+      "val/DER": 2.215330123901367,
+      "val/SER": 14.421798706054688
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 21.374889373779297,
+      "valfull/IER": 4.354553699493408,
+      "valfull/DER": 2.0335986614227295,
+      "valfull/SER": 14.986737251281738
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 22.087745666503906,
+      "test/IER": 3.522800922393799,
+      "test/DER": 2.6583099365234375,
+      "test/SER": 15.906635284423828
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/e1_seeds/lstm_causal_s2/checkpoints/epoch=139-step=16800.ckpt",
+  "num_params": 4582435,
+  "train_seconds": 1669.9850976467133,
+  "epochs_trained": 150,
+  "optimizer_steps": null,
+  "train_windows": null,
+  "train_minutes": null,
+  "overrides": [
+    "model=lstm_causal_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "seed=2"
+  ],
+  "retest": {
+    "date": "2026-12-05T02:25:22",
+    "revision": [
+      "2026-12-03T23:26:14Z",
+      "183f301"
+    ],
+    "eval_seconds": 20.6,
+    "eval_overrides": [
+      "module.test_chunk_frames=500"
+    ]
+  }
+}

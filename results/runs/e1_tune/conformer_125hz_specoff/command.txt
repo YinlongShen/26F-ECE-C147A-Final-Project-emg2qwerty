@@ -1,0 +1,1 @@
+/home/sci-lab/ece147a/env/bin/python -m emg2qwerty.train model=conformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.specaug=null hydra.run.dir=/home/sci-lab/ece147a/emg2qwerty/logs/e1_tune/conformer_125hz_specoff

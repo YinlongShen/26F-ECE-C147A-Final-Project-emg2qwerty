@@ -1,0 +1,10 @@
+- model=conformer_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- seed=3
+- module.gpu_frontend.hop_length=32
+- module.context_frames=[56,6]
+- module.encoder.conv_kernel_size=15
+- module.test_chunk_frames=250
+- module.gpu_frontend.specaug.time_mask_param=12

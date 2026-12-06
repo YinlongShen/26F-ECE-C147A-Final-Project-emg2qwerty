@@ -1,0 +1,52 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.6233149766921997,
+      "val/CER": 13.823659896850586,
+      "val/IER": 3.5445282459259033,
+      "val/DER": 1.5285778045654297,
+      "val/SER": 8.750554084777832
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 13.969938278198242,
+      "valfull/IER": 3.2272324562072754,
+      "valfull/DER": 1.5251989364624023,
+      "valfull/SER": 9.217506408691406
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 15.496002197265625,
+      "test/IER": 3.1553921699523926,
+      "test/DER": 1.6857575178146362,
+      "test/SER": 10.654851913452148
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/e1_seeds/bigru_s3/checkpoints/epoch=146-step=17640.ckpt",
+  "num_params": 5284579,
+  "train_seconds": 1961.8209612369537,
+  "epochs_trained": 150,
+  "optimizer_steps": null,
+  "train_windows": null,
+  "train_minutes": null,
+  "overrides": [
+    "model=bigru_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "seed=3"
+  ],
+  "retest": {
+    "date": "2026-12-05T02:24:30",
+    "revision": [
+      "2026-12-03T23:26:14Z",
+      "183f301"
+    ],
+    "eval_seconds": 23.3,
+    "eval_overrides": [
+      "module.test_chunk_frames=500"
+    ]
+  }
+}

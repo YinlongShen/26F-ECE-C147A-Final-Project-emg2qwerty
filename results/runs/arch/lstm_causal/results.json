@@ -1,0 +1,37 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.7711473703384399,
+      "val/CER": 23.283119201660156,
+      "val/IER": 5.715551853179932,
+      "val/DER": 2.0381035804748535,
+      "val/SER": 15.529463768005371
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 21.97170639038086,
+      "valfull/IER": 4.619805335998535,
+      "valfull/DER": 1.7241379022598267,
+      "valfull/SER": 15.627762794494629
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 23.10352325439453,
+      "test/IER": 4.214393615722656,
+      "test/DER": 2.139615297317505,
+      "test/SER": 16.749513626098633
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/arch/lstm_causal/checkpoints/epoch=131-step=15840.ckpt",
+  "num_params": 4582435,
+  "train_seconds": 1683.0406312942505,
+  "epochs_trained": 150,
+  "overrides": [
+    "model=lstm_causal_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8"
+  ]
+}

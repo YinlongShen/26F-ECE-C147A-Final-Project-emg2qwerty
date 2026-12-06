@@ -1,0 +1,24 @@
+2026-12-03T10:39:55Z
+376923b
+ M .gitignore
+ M config/base.yaml
+ M emg2qwerty/lightning.py
+ M emg2qwerty/modules.py
+ M emg2qwerty/train.py
+ M emg2qwerty/transforms.py
+?? config/model/bigru_ctc.yaml
+?? config/model/bilstm_ctc.yaml
+?? config/model/conformer_ctc.yaml
+?? config/model/lstm_causal_ctc.yaml
+?? config/model/tds_bilstm_ctc.yaml
+?? config/model/tds_generic.yaml
+?? config/model/transformer_ctc.yaml
+?? config/transforms/ablation.yaml
+?? config/transforms/gpu.yaml
+?? emg2qwerty/tests/encoders_test.py
+?? jobs/
+?? scripts/collect_results.py
+?? scripts/decode_lm.py
+?? scripts/lab/
+?? scripts/sync_to_lab.sh
+a994172ae512

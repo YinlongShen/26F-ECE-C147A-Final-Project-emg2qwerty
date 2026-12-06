@@ -1,0 +1,41 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.6233149766921997,
+      "val/CER": 13.823659896850586,
+      "val/IER": 3.5445282459259033,
+      "val/DER": 1.5285778045654297,
+      "val/SER": 8.750554084777832
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 17.130857467651367,
+      "valfull/IER": 4.907161712646484,
+      "valfull/DER": 0.9946949481964111,
+      "valfull/SER": 11.22900104522705
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 16.01469612121582,
+      "test/IER": 3.933434247970581,
+      "test/DER": 0.9509401321411133,
+      "test/SER": 11.130322456359863
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/e1_seeds/bigru_s3/checkpoints/epoch=146-step=17640.ckpt",
+  "num_params": 5284579,
+  "train_seconds": 1972.4540150165558,
+  "epochs_trained": 150,
+  "optimizer_steps": 18000,
+  "train_windows": 3835,
+  "train_minutes": 256.14329166666664,
+  "overrides": [
+    "model=bigru_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "seed=3"
+  ]
+}

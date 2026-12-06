@@ -1,0 +1,45 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.5224575400352478,
+      "val/CER": 13.668586730957031,
+      "val/IER": 2.74700927734375,
+      "val/DER": 1.2848914861679077,
+      "val/SER": 9.636686325073242
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 13.218390464782715,
+      "valfull/IER": 2.630415678024292,
+      "valfull/DER": 1.348364233970642,
+      "valfull/SER": 9.23961067199707
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 15.150205612182617,
+      "test/IER": 3.717311382293701,
+      "test/DER": 0.9509401321411133,
+      "test/SER": 10.481953620910645
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/e1_tune/bigru_62hz_specon/checkpoints/epoch=64-step=7800.ckpt",
+  "num_params": 5284579,
+  "train_seconds": 622.0668039321899,
+  "epochs_trained": 75,
+  "optimizer_steps": 9000,
+  "train_windows": 3835,
+  "train_minutes": 256.14329166666664,
+  "overrides": [
+    "model=bigru_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "trainer.max_epochs=75",
+    "seed=1501",
+    "module.gpu_frontend.hop_length=32",
+    "module.context_frames=[56,6]",
+    "module.gpu_frontend.specaug.time_mask_param=12"
+  ]
+}

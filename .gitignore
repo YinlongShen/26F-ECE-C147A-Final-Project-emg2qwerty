@@ -57,3 +57,7 @@ wikitext-103-raw*
 # lab sync marker
 REVISION
 results.csv
+
+# Exported experiment results
+!results/**/lightning_logs/
+!results/**/REVISION

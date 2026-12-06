@@ -1,0 +1,1 @@
+12-03 14:50:14 start tds_fs1000_s1501  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2

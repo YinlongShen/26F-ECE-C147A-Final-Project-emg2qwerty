@@ -1,0 +1,9 @@
+- model=bilstm_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- seed=2
+- train_session_subset=[0,3,6,9,12,13]
+- trainer.max_epochs=205
+- lr_scheduler.scheduler.warmup_epochs=27
+- +trainer.check_val_every_n_epoch=3

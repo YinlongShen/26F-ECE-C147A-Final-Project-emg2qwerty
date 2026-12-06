@@ -1,0 +1,50 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.5507544875144958,
+      "val/CER": 17.412494659423828,
+      "val/IER": 4.164820671081543,
+      "val/DER": 1.794417381286621,
+      "val/SER": 11.453256607055664
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 17.418214797973633,
+      "valfull/IER": 4.376657962799072,
+      "valfull/DER": 1.8125553131103516,
+      "valfull/SER": 11.22900104522705
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 18.219148635864258,
+      "test/IER": 4.084720134735107,
+      "test/DER": 2.182839870452881,
+      "test/SER": 11.95158863067627
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/e1_tune/transformer_62hz_specon_fs1k/checkpoints/epoch=71-step=8640.ckpt",
+  "num_params": 5171107,
+  "train_seconds": 521.1269183158875,
+  "epochs_trained": 75,
+  "optimizer_steps": 9000,
+  "train_windows": 3835,
+  "train_minutes": 256.14329166666664,
+  "overrides": [
+    "model=transformer_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "trainer.max_epochs=75",
+    "seed=1501",
+    "module.gpu_frontend.resample_freq=1000",
+    "module.gpu_frontend.n_fft=32",
+    "module.gpu_frontend.hop_length=16",
+    "module.in_features=272",
+    "module.gpu_frontend.specaug.freq_mask_param=2",
+    "module.context_frames=[56,6]",
+    "module.test_chunk_frames=250",
+    "module.gpu_frontend.specaug.time_mask_param=12"
+  ]
+}

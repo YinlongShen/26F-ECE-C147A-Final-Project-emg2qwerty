@@ -1,0 +1,4 @@
+- model=tds_generic
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8

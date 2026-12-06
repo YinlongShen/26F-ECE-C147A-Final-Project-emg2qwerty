@@ -1,0 +1,12 @@
+- model=transformer_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- seed=2
+- module.gpu_frontend.hop_length=32
+- module.context_frames=[56,6]
+- module.gpu_frontend.specaug=null
+- module.test_chunk_frames=16
+- +module.test_chunk_context=[23,23]
+- train=False
+- checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/e1_final/transformer_tuned_s2/checkpoints/epoch=140-step=16920.ckpt'

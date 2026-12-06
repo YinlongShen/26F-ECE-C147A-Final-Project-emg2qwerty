@@ -1,0 +1,1 @@
+/home/sci-lab/ece147a/env/bin/python -m emg2qwerty.train model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 trainer.max_epochs=75 seed=2 module.gpu_frontend.keep_bins=17 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2 hydra.run.dir=/home/sci-lab/ece147a/emg2qwerty/logs/e3_resolution/bilstm_bins17_s2

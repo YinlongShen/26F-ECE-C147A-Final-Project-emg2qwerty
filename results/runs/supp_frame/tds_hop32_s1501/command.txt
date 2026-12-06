@@ -1,0 +1,1 @@
+/home/sci-lab/ece147a/env/bin/python -m emg2qwerty.train model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=32 'module.context_frames=[56,6]' module.gpu_frontend.specaug.time_mask_param=12 module.encoder.kernel_width=17 hydra.run.dir=/home/sci-lab/ece147a/emg2qwerty/logs/supp_frame/tds_hop32_s1501

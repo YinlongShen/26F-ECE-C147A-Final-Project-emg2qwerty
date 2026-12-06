@@ -1,0 +1,35 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 1.0213080644607544,
+      "val/CER": 18.941072463989258,
+      "val/IER": 6.313690662384033,
+      "val/DER": 1.6836508512496948,
+      "val/SER": 10.943730354309082
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 18.14765739440918,
+      "valfull/IER": 5.34924840927124,
+      "valfull/DER": 1.2599469423294067,
+      "valfull/SER": 11.538461685180664
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 22.628053665161133,
+      "test/IER": 6.397233486175537,
+      "test/DER": 1.8370434045791626,
+      "test/SER": 14.393775939941406
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/arch/tds_faithful/checkpoints/epoch=130-step=15720.ckpt",
+  "num_params": 5293315,
+  "train_seconds": 4228.117448568344,
+  "epochs_trained": 150,
+  "overrides": [
+    "model=tds_generic",
+    "num_workers=8"
+  ]
+}

@@ -1,0 +1,191 @@
+{
+ "greedy": {
+  "valfull_CER": 12.29000884173298,
+  "test_CER": 13.507672357899287
+ },
+ "beam_no_lm": {
+  "valfull_CER": 12.1131741821397,
+  "test_CER": 13.334774151718175
+ },
+ "beam_lm": {
+  "lm_weight": 2.0,
+  "insertion_bonus": 2.0,
+  "valfull_CER": 8.554376657824934,
+  "test_CER": 8.7313594121461,
+  "test_counts": [
+   {
+    "I": 48,
+    "D": 96,
+    "S": 260,
+    "N": 4627
+   }
+  ]
+ },
+ "val_grid": [
+  {
+   "lm": true,
+   "lm_weight": 1.0,
+   "insertion_bonus": 1.0,
+   "CER": 9.129089301503095
+  },
+  {
+   "lm": true,
+   "lm_weight": 1.0,
+   "insertion_bonus": 2.0,
+   "CER": 8.952254641909814
+  },
+  {
+   "lm": true,
+   "lm_weight": 1.0,
+   "insertion_bonus": 3.0,
+   "CER": 9.681697612732096
+  },
+  {
+   "lm": true,
+   "lm_weight": 1.0,
+   "insertion_bonus": 4.0,
+   "CER": 10.809018567639257
+  },
+  {
+   "lm": true,
+   "lm_weight": 1.0,
+   "insertion_bonus": 5.0,
+   "CER": 13.505747126436782
+  },
+  {
+   "lm": true,
+   "lm_weight": 1.5,
+   "insertion_bonus": 1.0,
+   "CER": 8.642793987621573
+  },
+  {
+   "lm": true,
+   "lm_weight": 1.5,
+   "insertion_bonus": 2.0,
+   "CER": 8.863837312113175
+  },
+  {
+   "lm": true,
+   "lm_weight": 1.5,
+   "insertion_bonus": 3.0,
+   "CER": 8.908045977011493
+  },
+  {
+   "lm": true,
+   "lm_weight": 1.5,
+   "insertion_bonus": 4.0,
+   "CER": 9.792219274977896
+  },
+  {
+   "lm": true,
+   "lm_weight": 1.5,
+   "insertion_bonus": 5.0,
+   "CER": 11.427939876215738
+  },
+  {
+   "lm": true,
+   "lm_weight": 2.0,
+   "insertion_bonus": 1.0,
+   "CER": 8.620689655172415
+  },
+  {
+   "lm": true,
+   "lm_weight": 2.0,
+   "insertion_bonus": 2.0,
+   "CER": 8.554376657824934
+  },
+  {
+   "lm": true,
+   "lm_weight": 2.0,
+   "insertion_bonus": 3.0,
+   "CER": 8.731211317418214
+  },
+  {
+   "lm": true,
+   "lm_weight": 2.0,
+   "insertion_bonus": 4.0,
+   "CER": 8.753315649867375
+  },
+  {
+   "lm": true,
+   "lm_weight": 2.0,
+   "insertion_bonus": 5.0,
+   "CER": 9.946949602122016
+  },
+  {
+   "lm": true,
+   "lm_weight": 2.5,
+   "insertion_bonus": 1.0,
+   "CER": 9.593280282935455
+  },
+  {
+   "lm": true,
+   "lm_weight": 2.5,
+   "insertion_bonus": 2.0,
+   "CER": 8.863837312113175
+  },
+  {
+   "lm": true,
+   "lm_weight": 2.5,
+   "insertion_bonus": 3.0,
+   "CER": 8.819628647214854
+  },
+  {
+   "lm": true,
+   "lm_weight": 2.5,
+   "insertion_bonus": 4.0,
+   "CER": 8.731211317418214
+  },
+  {
+   "lm": true,
+   "lm_weight": 2.5,
+   "insertion_bonus": 5.0,
+   "CER": 9.283819628647215
+  },
+  {
+   "lm": true,
+   "lm_weight": 3.0,
+   "insertion_bonus": 1.0,
+   "CER": 10.013262599469495
+  },
+  {
+   "lm": true,
+   "lm_weight": 3.0,
+   "insertion_bonus": 2.0,
+   "CER": 9.217506631299734
+  },
+  {
+   "lm": true,
+   "lm_weight": 3.0,
+   "insertion_bonus": 3.0,
+   "CER": 8.952254641909814
+  },
+  {
+   "lm": true,
+   "lm_weight": 3.0,
+   "insertion_bonus": 4.0,
+   "CER": 9.018567639257295
+  },
+  {
+   "lm": true,
+   "lm_weight": 3.0,
+   "insertion_bonus": 5.0,
+   "CER": 8.996463306808135
+  },
+  {
+   "lm": false,
+   "lm_weight": 0.0,
+   "insertion_bonus": 0.0,
+   "CER": 12.1131741821397
+  }
+ ],
+ "test_prediction_lm": [
+  "⌫the quick brown fox jumps over a lazy dog⏎thai adds strategic throw⏎literary mark inig⌫idual front page⏎tiny correctly origin lotus⏎hull titanium bull annex⏎cleaning her properties readers⏎may let'e⌫⌫'s adopt princess⏎chad realistic ultimate c⌫⌫⌫⌫⌫⌫mate c⌫fifth⏎vampire bristol diagnosti ⌫c⌫c journals⏎tile canberra damaged roster⏎percent percentage brilliant nike⏎set up⌫⌫no sheet asher fort⏎pastie couglas modeling chat⏎repitions robert sara corton⏎exposite cherrury corners expensives⏎mediterrantan tone proc⌫cedure orcited⏎environmemental acts affairs allergy⏎thesagitue ⌫⌫⌫e ⌫⌫⌫⌫uthe populations firmwate thoughts⏎nails fopters routing sunset⏎matthee london italy garbage⏎o⌫contracting po⌫⌫⌫⌫nt posing coble several⏎knights special poverty off⌫⌫ffer⏎military bla⌫⌫alance principles dist⌫⌫⌫⌫⌫ distribution⏎disco bouts counted lamps⏎penalties adverse does interference⏎livestock suited italia lydraulic⏎surrounding delivered annul⌫ally firewire⏎maria thinks bae⌫cen later⏎nelson rar steven appears⏎columns closin ⌫g coach keywitc⏎emotional monitored architects oribectir⏎appointed madness bessage urge⏎copyright ev⌫c⌫⌫vent flassification everybody⏎boulder o⌫mouse correcto=⌫⌫t⌫ly monitors⏎aware arising shape script⏎designation omaha stored brought⏎torture superintendent realized spoken⏎fired analyzed probite delays⏎court dimensions poland retro⏎parliamentary court hersey rhythm⏎registar ⌫⌫⌫rar deer effec⌫ctive equil⌫valent⏎cammm⌫⌫⌫mbodia myself axis vita⏎delivering extraordinary consequence junction⏎authorities outdoors virtual logic⏎marble lightweight courts as⏎farming m⌫⌫⌫⌫mig⌫ng migration definition reductions⏎doing filed connector symposium⏎bindu deposit constructed interference⏎transfer outstanding detected desylu.⏎orders absent breakfast paris⏎liss mess distined focus⏎shanghai lice jesse titanbib,⏎giesthole aryd⌫⌫e conation cong⌫viction⏎catalog engagement figure⌫ed parmacies⏎marie⌫ne guarantees confirm approximate⏎frederick reducing exact cancelled⏎disputes destruction actress adds⏎certificate buii⌫ld mind beneath⏎align balanded expi abortion⏎country rate exotic feat⏎kiss refine disagree normally⏎u⌫china security syntas cybotus⏎judge printing gabe ⌫⌫⌫ve onysical⏎trai⌫ck goro tons mall⏎administration lol express col⌫dg⌫⌫⌫⌫dove⏎seas incertainty anything⌫⌫ng extensive⏎vault women ha⌫⌫mason cumulative⏎praditioners vilters exchantes exception⏎engine⌫eers gerals entering pentium⏎partly con ⌫n olidays soccer⏎prove extension diagnostic hathor⏎promited harder failure wrong⏎wholl accreditation delaware northeast⏎investments dried innefiage jennedy⏎porce nourney mortality sineidary⏎traffic fesitions e⌫k⌫edigo feiden⏎the e⌫uick brown⌫n fox jumps over a al⌫⌫la⌫⌫⌫ lezy ⌫⌫y dog⏎most or his work⏎was about number theory⏎and astromp⌫m⌫o. those affected⏎have trounow ⌫⌫⌫⌫le telling the⏎difference between fed and⏎greenl some players even⏎thought so and before⏎the final they asked⏎the gypsies to list⏎the curse. the tele hone⏎lines went to garilis⏎locations infonding radar stations⏎and bald lookout ports⏎which reported aircraft locations⏎to the bunier. later.⏎be was forged to⏎distuise nie⌫nself at as⏎servant. the reson the⏎male fortler crean has⏎such n⌫⌫ a bit coas⏎is to attract ge⌫⌫females.⏎iikul is the keeper⏎of the utero and⏎a cait match for⏎iniaena he is never⏎able to get the⏎jewel from  ⌫rp⌫⌫on heel superdisk⏎fiislettes are eghed with⏎a se⌫⌫f pattern at⏎r⌫the factory. the harvesting⏎of biogas be an⏎important role of waste⏎management because methane a⌫uw⌫⌫use⏎a greener gas with⏎a greater global warning⏎pro⌫⌫or⌫tential than carbon didio⏎but there is a⏎problem when travellers mo⌫adacross it. using batteried⏎meant thr⌫at the locomotive⏎could not he used⏎on the main railways⏎die to the constant⏎ned to charge them⏎another idea he that⏎some of the things⏎we her when working⏎out what to do⏎are random⌫mla⌫nameyp⌫⌫o it⏎cose⌫metics fan f⌫=⌫⌫⌫n dover hp⏎the parts of the⏎skin with vigiligo. this⌫⌫e⏎ifans that the treatt⏎dowat⌫⌫⌫nor protect lantuages⏎used u⌫ni revent immigrants⏎from other counties one⏎tradition bass governed the⏎selection of two most⏎seni⌫⌫mile par⌫⌫⌫parts of info⌫ograi⌫cie spent some time⏎in paris making entirely⏎monochromatic works.but his⏎mature pieces are generally⏎large lil painting ⌫s with⏎splashed or woa⌫pattered areas⏎of bright constrating al⌫⌫⌫⌫⌫⌫⌫⌫⌫rating c=⌫⌫trasting color.⏎it is made of⏎about halt ive and⏎half rock. many wadis⏎have e⌫and or ally⌫,⏎which tich soil ta⌫⌫ar⌫⌫t⏎are also difficult to⏎cultivate, the two boys⏎were lppling for their⏎lost cricket bappwnich⏎the quick brown fox jumped over a lazy dog⏎"
+ ],
+ "settings": {
+  "beam": 50,
+  "token_min_logp": -8.0,
+  "lm": "/home/sci-lab/ece147a/emg2qwerty/models/lm/wikitext-103-6gram-charlm.bin",
+  "delete_refund": true
+ }
+}

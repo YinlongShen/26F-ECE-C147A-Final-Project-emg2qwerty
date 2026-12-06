@@ -1,0 +1,15 @@
+- model=lstm_causal_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- seed=3
+- module.gpu_frontend.resample_freq=1000
+- module.gpu_frontend.n_fft=32
+- module.gpu_frontend.hop_length=16
+- module.in_features=272
+- module.context_frames=[56,6]
+- module.gpu_frontend.specaug=null
+- module.test_chunk_frames=31
+- +module.test_chunk_context=[47,47]
+- train=False
+- checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/e1_final/lstm_causal_tuned_s3/checkpoints/epoch=120-step=14520.ckpt'

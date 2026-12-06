@@ -1,0 +1,1 @@
+/home/sci-lab/ece147a/env/bin/python -m emg2qwerty.train model=lstm_causal_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 hydra.run.dir=/home/sci-lab/ece147a/emg2qwerty/logs/e1_seeds/lstm_causal_s3

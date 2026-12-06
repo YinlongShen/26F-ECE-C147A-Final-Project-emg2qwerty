@@ -1,0 +1,11 @@
+- model=bilstm_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- trainer.max_epochs=75
+- seed=2
+- module.gpu_frontend.resample_freq=250
+- module.gpu_frontend.n_fft=8
+- module.gpu_frontend.hop_length=2
+- module.in_features=80
+- module.gpu_frontend.specaug.freq_mask_param=1

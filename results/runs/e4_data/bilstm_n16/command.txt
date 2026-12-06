@@ -1,0 +1,1 @@
+/home/sci-lab/ece147a/env/bin/python -m emg2qwerty.train model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 trainer.max_epochs=75 lr_scheduler.scheduler.warmup_epochs=10 +trainer.check_val_every_n_epoch=1 hydra.run.dir=/home/sci-lab/ece147a/emg2qwerty/logs/e4_data/bilstm_n16

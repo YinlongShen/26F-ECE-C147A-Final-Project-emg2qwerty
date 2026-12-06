@@ -1,0 +1,68 @@
+{
+ "test_prompts_verbatim": {
+  "found": 14,
+  "total": 151,
+  "rate": 0.093,
+  "examples": [
+   "able to get the",
+   "another idea is that",
+   "are also difficult to",
+   "but there is a",
+   "could not be used",
+   "disguise himself as a",
+   "due to the constant",
+   "he was forced to",
+   "is to attract females",
+   "it is made of"
+  ]
+ },
+ "val_prompts_verbatim": {
+  "found": 16,
+  "total": 151,
+  "rate": 0.106,
+  "examples": [
+   "and became interested in",
+   "and therefore it is",
+   "fall with the same",
+   "for a while because",
+   "harder for students to",
+   "he was thankful for",
+   "in a simple style",
+   "it hits the floor",
+   "over thousands of years",
+   "see how far they"
+  ]
+ },
+ "train_prompts_verbatim": {
+  "found": 282,
+  "total": 2399,
+  "rate": 0.118,
+  "examples": [
+   "a hunter when the",
+   "a person gets older",
+   "a picture of two",
+   "a problem that has",
+   "a relatively short time",
+   "a shot at the",
+   "able to do a",
+   "acknowledged as one of",
+   "air such as the",
+   "allow measurement of specific"
+  ]
+ },
+ "test_words": {
+  "found": 503,
+  "total": 506,
+  "rate": 0.994
+ },
+ "test_adjacent_pairs": {
+  "found": 203,
+  "total": 454,
+  "rate": 0.447
+ },
+ "test_random_pairs": {
+  "found": 169,
+  "total": 453,
+  "rate": 0.373
+ }
+}

@@ -1,0 +1,8 @@
+- model=lstm_causal_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- seed=2
+- module.test_chunk_frames=500
+- train=False
+- checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/e1_seeds/lstm_causal_s2/checkpoints/epoch=139-step=16800.ckpt'

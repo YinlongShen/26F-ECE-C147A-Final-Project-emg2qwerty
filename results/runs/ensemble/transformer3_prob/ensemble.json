@@ -1,0 +1,8 @@
+{
+ "members": [
+  "logs/e1_final/transformer_tuned_s1501",
+  "logs/e1_final/transformer_tuned_s2",
+  "logs/e1_final/transformer_tuned_s3"
+ ],
+ "mode": "prob"
+}

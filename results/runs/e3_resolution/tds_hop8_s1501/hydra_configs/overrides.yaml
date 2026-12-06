@@ -1,0 +1,10 @@
+- model=tds_generic
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- trainer.max_epochs=75
+- seed=1501
+- module.gpu_frontend.hop_length=8
+- module.context_frames=[224,24]
+- module.gpu_frontend.specaug.time_mask_param=50
+- module.encoder.kernel_width=63

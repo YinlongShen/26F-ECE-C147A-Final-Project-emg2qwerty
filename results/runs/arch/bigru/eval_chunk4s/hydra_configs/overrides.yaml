@@ -1,0 +1,7 @@
+- model=bigru_ctc
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- module.test_chunk_frames=500
+- train=False
+- checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/arch/bigru/checkpoints/epoch=118-step=14280.ckpt'

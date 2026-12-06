@@ -1,0 +1,1 @@
+/home/sci-lab/ece147a/env/bin/python -m emg2qwerty.train model=transformer_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.hop_length=32 'module.context_frames=[56,6]' module.test_chunk_frames=250 module.gpu_frontend.specaug=null hydra.run.dir=/home/sci-lab/ece147a/emg2qwerty/logs/e1_final/transformer_tuned_s1501
