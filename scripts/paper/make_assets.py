@@ -400,8 +400,9 @@ def figure_secondary(out: Path, numbers: dict) -> None:
         sec[f"bilstm_150ep_fs{fs}"] = [round(x, 2) for x in v]
     if all(len(v) == len(SEEDS) for v in full.values()):
         ax.plot(list(full), [mean(v) for v in full.values()], color=COLORS["bilstm"], ls="--", lw=1.0,
-                marker="o", ms=3.6, mfc="white", mec=COLORS["bilstm"], mew=0.9, zorder=3,
-                label="BiLSTM, 150 epochs")
+                marker="o", ms=3.6, mfc="white", mec=COLORS["bilstm"], mew=0.9, zorder=3)
+        # labelled directly: a fourth legend row would sit on the TDS line
+        ax.annotate("150 epochs", (1600, 13.75), ha="center", va="top", fontsize=6.3, color=INK2)
     style_log2(ax, [250, 500, 1000, 2000], ["250", "500", "1000", "2000"])
     ax.set_xlabel("Sampling rate (Hz), 125 Hz frames")
     ax.set_ylabel("Test CER (%)")

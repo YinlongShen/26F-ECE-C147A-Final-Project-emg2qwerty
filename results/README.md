@@ -1,17 +1,18 @@
 # Experiment results (exported from the lab machine)
 
 Small result files of every experiment run for the project (subject 89335547, course split), copied from
-`logs/` on the lab machine with `rsync` (see "Updating" below). Model checkpoints (27 GB), saved emissions
-(12 GB) and the progress-bar stdout logs are **not** included; they stay on the lab machine.
+`logs/` on the lab machine with `rsync` (see "Updating" below). Model checkpoints (29 GB), saved emissions
+(16 GB) and the progress-bar stdout logs are **not** included; they stay on the lab machine.
 
-Exported 2026-12-06 after all queues had finished (the last run, of `supp_data_tf`, ended at 05:00 PST).
+Exported 2026-12-06 after all queues had finished (the last queue, `supp_fs150`, finished at 21:31 PST).
 Recurrent encoders also carry a `results_chunk4s.json` (4 s chunks), the protocol the paper uses for them.
 
 ## Quick start
 
-`summary/runs.csv` has one row per finished run (224 runs; whole-session decoding): windowed val CER, whole-session val CER (`valfull`),
+`summary/runs.csv` has one row per finished run (229 runs; whole-session decoding): windowed val CER, whole-session val CER (`valfull`),
 whole-session test CER, insertions / deletions / substitutions (named from the model's point of view), parameter
-count, epochs, optimizer steps, training minutes and the Hydra overrides of the run.
+count, epochs, optimizer steps, minutes of training data (`train_min`; empty for re-evaluations and for runs
+trained before the field was added), training time in hours (`hours`) and the Hydra overrides of the run.
 
 ## Layout
 
@@ -41,9 +42,10 @@ Queues:
 | `frontend` | learnable filterbank front end (STFT or random init); `frontend_swap` = the same checkpoints with the filters reset to the STFT |
 | `e4_data` | training data from 1 to 16 sessions at ~9000 optimizer steps; date subsets (`july6`, `june6_*`, `mixed6`) |
 | `supp_rf` | TDS with a 2 s / 4 s receptive field, 75 epochs |
-| `supp_rf150` | the same at the default 150 epochs (seeds 1501 and 2; the paper's receptive-field comparison) |
+| `supp_rf150` | the same at the default 150 epochs (seeds 1501, 2 and 3; the paper's receptive-field comparison) |
 | `supp_frame` | 62.5 Hz (TDS, BiLSTM) and 250 Hz (BiLSTM) at 150 epochs |
 | `supp_days` | leave-two-out by recording day (BiLSTM) |
+| `supp_fs150` | BiLSTM with 1 kHz input at 150 epochs, otherwise the default recipe (3 seeds; checks the sampling-rate sweep) |
 | `supp_data_tf` | Transformer at 62.5 Hz with SpecAugment, training data from 1 to 16 sessions (E4 subsets, ~9000 steps) |
 | `ensemble` | posterior averages of 3 seeds (final system: `conformer3_logprob`, selected on val) |
 | `analysis` | CTC feasibility, learned filter responses, LM corpus overlap, session spectra |
@@ -57,7 +59,7 @@ Queues:
 - **Selection.** Checkpoints, configurations, ensembles and LM weights were selected on the validation session
   only. Test metrics were computed at the end of every run and were visible during development (see
   `docs/PLAN.md` section 6).
-- `docs/PLAN.md` sections 5-5.3 summarize the results; `scripts/paper/make_assets.py` builds the paper's
+- `docs/PLAN.md` sections 5-5.6 summarize the results; `scripts/paper/make_assets.py` builds the paper's
   figures and tables from these files (it expects them under `logs/`).
 
 ## Updating

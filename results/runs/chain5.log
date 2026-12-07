@@ -1,0 +1,25 @@
+12-06 18:36:01 chain5: jobs/supp_rf150.txt
+12-06 18:36:01 skip  tds_rf2s_s1501 (done)
+12-06 18:36:01 skip  tds_rf4s_s1501 (done)
+12-06 18:36:01 skip  tds_rf2s_s2 (done)
+12-06 18:36:01 skip  tds_rf4s_s2 (done)
+12-06 18:36:01 start tds_rf2s_s3  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.encoder.kernel_width=63 datamodule.padding=[3600,400]
+12-06 19:11:03 end   tds_rf2s_s3  ok  35.0 min
+12-06 19:11:03 start tds_rf4s_s3  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.encoder.kernel_width=125 datamodule.padding=[7200,800]
+12-06 20:01:46 end   tds_rf4s_s3  ok  50.7 min
+12-06 20:02:06 queue finished
+12-06 20:02:06 chain5: jobs/supp_fs150.txt
+12-06 20:02:06 start bilstm_fs1000_s1501  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-06 20:31:27 end   bilstm_fs1000_s1501  ok  29.4 min
+12-06 20:31:27 start bilstm_fs1000_s2  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-06 21:00:49 end   bilstm_fs1000_s2  ok  29.4 min
+12-06 21:00:49 start bilstm_fs1000_s3  model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.gpu_frontend.resample_freq=1000 module.gpu_frontend.n_fft=32 module.gpu_frontend.hop_length=8 module.in_features=272 module.gpu_frontend.specaug.freq_mask_param=2
+12-06 21:30:11 end   bilstm_fs1000_s3  ok  29.4 min
+12-06 21:30:31 queue finished
+12-06 21:30:31 chain5: chunk4s logs/supp_fs150/bilstm_fs1000_s1501
+bilstm_fs1000_s1501 [chunk4s]: whole-session val CER 12.622 (15 s)
+12-06 21:30:47 chain5: chunk4s logs/supp_fs150/bilstm_fs1000_s2
+bilstm_fs1000_s2 [chunk4s]: whole-session val CER 12.577 (15 s)
+12-06 21:31:02 chain5: chunk4s logs/supp_fs150/bilstm_fs1000_s3
+bilstm_fs1000_s3 [chunk4s]: whole-session val CER 12.356 (15 s)
+12-06 21:31:18 chain5: all done
