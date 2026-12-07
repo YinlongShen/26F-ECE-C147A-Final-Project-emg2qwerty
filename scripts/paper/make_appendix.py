@@ -263,7 +263,7 @@ def t_context(out: Path, nums: dict) -> None:
     ci_all = nums["paired_ci"]
     W = (1, 2, 4, 8)
     lines = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
-             r"Symmetric window per output frame & 1\,s & 2\,s & 4\,s & 8\,s \\", r"\midrule",
+             r"Symmetric window & 1\,s & 2\,s & 4\,s & 8\,s \\", r"\midrule",
              r"\multicolumn{5}{@{}l}{\emph{Tuned recipe, three seeds (mean $\pm$ s.d.)}} \\"]
     for a in ("bilstm", "bigru", "tds_bilstm", "lstm_causal", "conformer", "transformer"):
         lines.append(f"{SHORT[a]} & " + " & ".join(msd(vals(A.runs(a, 'tuned'), 'test', f'_ctx{w}s')) for w in W) + r" \\")
@@ -275,8 +275,8 @@ def t_context(out: Path, nums: dict) -> None:
              lambda w: vals([f"e3_resolution/bilstm_hop16_s{s}" for s in (1501, 2)], "test", f"_ctx{w}s"),
              lambda w: vals([f"{tds75[w]}_s{s}" for s in (1501, 2)]), "75ep")):
         lines += [r"\midrule", rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{Default recipe, {title}}}}} \\",
-                  r"BiLSTM, symmetric window & " + " & ".join(msd(bil(w)) for w in (1, 2, 4)) + r" & -- \\",
-                  r"TDS, receptive field (0.9\,:\,0.1) & " + " & ".join(msd(tds(w)) for w in (1, 2, 4)) + r" & -- \\",
+                  r"BiLSTM, window & " + " & ".join(msd(bil(w)) for w in (1, 2, 4)) + r" & -- \\",
+                  r"TDS, receptive field & " + " & ".join(msd(tds(w)) for w in (1, 2, 4)) + r" & -- \\",
                   r"BiLSTM $-$ TDS [95\% CI] & " + " & ".join(
                       ci(ci_all.get(f"bilstm_ctx{w}s_vs_tds_rf{w}s_{key}")) for w in (1, 2, 4)) + r" & -- \\"]
     lines += [r"\bottomrule", r"\end{tabular}"]
@@ -348,7 +348,7 @@ def t_prompts(out: Path, nums: dict) -> None:
     lines += [r"\midrule", r"\multicolumn{4}{@{}l}{\emph{Errors removed by the LM (\%, tuned recipe)}} \\"]
     for a in ("tds", "bilstm"):
         r_ = red.get(f"{a}_tuned")
-        lines.append(f"{SHORT[a]} & " + " & ".join(f"{r_[t]:.0f}" if r_ else "--" for t in T) + r" \\")
+        lines.append(f"{SHORT[a]} & " + " & ".join(f"{int(r_[t] + 0.5)}" if r_ else "--" for t in T) + r" \\")
     lines += [r"\midrule", r"\multicolumn{4}{@{}l}{\emph{Context, default recipe (change in CER, points)}} \\",
               drow(r"BiLSTM: lookahead 0.1 $\to$ 0.4\,s", "bilstm_view0.9_0.4_vs_view0.9_0.1"),
               drow(r"TDS: centred $-$ 0.9\,:\,0.1 field (1\,s)", "tds_sym1s_vs_tds_rf1s"),
