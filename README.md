@@ -1,135 +1,208 @@
-# C147/247 Final Project
-### Fall 2026 
+# Single-user sEMG keystroke decoding on emg2qwerty (ECE C147A final project)
 
-This course project is built upon the emg2qwerty work from Meta. The first section of this README provides some guidance for working with the repo and contains a running list of FAQs. **Note that the rest of the README is from the original repo and we encourage you to take a look at their work.**
+Yinlong Shen, Melanie Li, Tim Chen, Vin Chen
 
-## Guiding Tips + FAQs
-_Last updated 2/13/2025_
-- Read through the Project Guidelines to ensure that you have a clear understanding of what we expect
-- Familiarize yourself with the prediction task and get a high-level understanding of their base architecture (it would be beneficial to read about CTC loss)
-- Get comfortable with the codebase
-  - ```lightning.py``` + ```modules.py``` - where most of your model architecture development will take place
-  - ```data.py``` - defines PyTorch dataset (likely will not need to touch this much)
-  - ```transforms.py``` - implement more data transforms and other preprocessing techniques
-  - ```config/*.yaml``` - modify model hyperparameters and PyTorch Lightning training configuration
-    - **Q: How do we update these configuration files?** A: Note the structure of YAML files include basic key-value pairs (i.e. ```<key>: <value>```) and hierarchical structure. So, for instance, if we wanted to update the ```mlp_features``` hyperparameter of the ```TDSConvCTCModule```, we would change the value at line 5 of ```config/model/tds_conv_ctc.yaml``` (under ```module```). _Read more details [here](https://pytorch-lightning.readthedocs.io/en/1.3.8/common/lightning_cli.html)._
-    - **Q: Where do we configure data splitting?** A: Refer to ```config/user/single_user.yaml```. Be careful with your edits, so that you don't accidentally move the test data into your training set.
+We decode keystrokes from wrist surface EMG for one subject of the emg2qwerty dataset (user `89335547`, the
+course split: 16 training sessions, 1 validation session, 1 test session). Seven encoders are trained under one
+front end, recipe and step budget, with 3 seeds each, before and after an equal-budget tuning grid. They are
+decoded greedily, with beam search, and with beam search plus a 6-gram character LM. The final system averages
+the log-posteriors of three tuned Conformer seeds and decodes them with beam search and the LM. Its test CER is
+**6.57%** (95% paired bootstrap interval over prompts **[5.43, 7.74]**); all choices were made on the
+validation session (val CER 5.88%). The paper's main claim: sequence encoders beat the TDS baseline because of how
+they use context, not because they see more of it. With the same 2 s of context, BiLSTM reaches 13.2% test CER
+against 21.0% for a TDS with a 2 s receptive field, and widening TDS to 4 s does not help. On this dataset the
+LM acts as a spelling prior: it cuts errors on ordinary typing by 47–60% but adds errors inside
+error-correction episodes (a key typed, then deleted with backspace).
 
-# emg2qwerty
-[ [`Paper`](https://arxiv.org/abs/2410.20081) ] [ [`Dataset`](https://fb-ctrl-oss.s3.amazonaws.com/emg2qwerty/emg2qwerty-data-2021-08.tar.gz) ] [ [`Blog`](https://ai.meta.com/blog/open-sourcing-surface-electromyography-datasets-neurips-2024/) ] [ [`BibTeX`](#citing-emg2qwerty) ]
+Original dataset and baselines: [emg2qwerty](https://github.com/facebookresearch/emg2qwerty) and
+Sivakumar et al., *emg2qwerty: A Large Dataset with Baselines for Touch Typing using Surface Electromyography*,
+2024, [arXiv:2410.20081](https://arxiv.org/abs/2410.20081).
 
-A dataset of surface electromyography (sEMG) recordings while touch typing on a QWERTY keyboard with ground-truth, benchmarks and baselines.
+## What we changed relative to the course starter repo
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/71a9f361-7685-4188-83c3-099a009b6b81" height="80%" width="80%" alt="alt="sEMG recording" >
-</p>
+The starter repo ends at commit `376923b`; `git diff 376923b HEAD` shows all our changes.
+
+| Change | Where |
+|---|---|
+| Generic module: the baseline front end (`SpectrogramNorm` + rotation-invariant MLP), then any encoder, then a linear CTC head. It trims context frames before the CTC loss and can decode the test session in chunks (`test_chunk_frames`, `test_chunk_context`) | `SEMGEncoderCTCModule` in [emg2qwerty/lightning.py](emg2qwerty/lightning.py) |
+| Encoders `TDSEncoder`, `RNNEncoder` (LSTM/GRU, uni-/bidirectional, optional TDS conv blocks in front), `TransformerEncoder`, `ConformerEncoder` | [emg2qwerty/modules.py](emg2qwerty/modules.py) |
+| Encoder configs: [tds_generic](config/model/tds_generic.yaml) (baseline TDS inside the generic module), [bilstm_ctc](config/model/bilstm_ctc.yaml), [bigru_ctc](config/model/bigru_ctc.yaml), [tds_bilstm_ctc](config/model/tds_bilstm_ctc.yaml), [lstm_causal_ctc](config/model/lstm_causal_ctc.yaml), [conformer_ctc](config/model/conformer_ctc.yaml), [transformer_ctc](config/model/transformer_ctc.yaml) | `config/model/` (`tds_conv_ctc.yaml` is the original baseline) |
+| GPU feature pipeline: workers only slice, rotate and jitter raw EMG; log-spectrogram, SpecAugment, resampling (`resample_freq`, `lowpass_only`) and band cut (`keep_bins`) run batched on the GPU | `BatchLogSpectrogram`, `BatchSpecAugment` in [modules.py](emg2qwerty/modules.py); `featurize` in [lightning.py](emg2qwerty/lightning.py); [config/transforms/gpu.yaml](config/transforms/gpu.yaml) |
+| CPU equivalents for electrode selection and resampling (`SelectElectrodes`, `Resample`); no job in `jobs/` uses them | [emg2qwerty/transforms.py](emg2qwerty/transforms.py), [config/transforms/ablation.yaml](config/transforms/ablation.yaml) |
+| Learnable filterbank front end on raw EMG, initialized from the STFT or at random (`module.gpu_frontend.learnable_filterbank=stft\|random`) | `LearnableFilterbank` in [modules.py](emg2qwerty/modules.py) |
+| Training entry point: `train_session_subset` (training on a subset of sessions), whole-session val decoding (`valfull`), `results.json` per run, checkpoint resume from the run directory | [emg2qwerty/train.py](emg2qwerty/train.py), [config/base.yaml](config/base.yaml) |
+| Error counts named from the model's point of view (`model_error_counts`) | [emg2qwerty/metrics.py](emg2qwerty/metrics.py) |
+| Offline LM decoding of saved emissions; LM weight and insertion bonus tuned on val only | [scripts/decode_lm.py](scripts/decode_lm.py), [scripts/lab/decode_all.py](scripts/lab/decode_all.py), [scripts/collect_lm.py](scripts/collect_lm.py) |
+| Keystroke-domain LMs (clean and typing-aware; negative result) | [scripts/lm/build_typing_corpus.py](scripts/lm/build_typing_corpus.py), [scripts/lm/build_typing_lm.sh](scripts/lm/build_typing_lm.sh) |
+| Ensemble: averages the posteriors or log-posteriors of several runs | [scripts/ensemble.py](scripts/ensemble.py) |
+| Job generation, val-only config selection, queue runner, re-evaluation | [scripts/make_jobs.py](scripts/make_jobs.py), [scripts/select_tuned.py](scripts/select_tuned.py), [scripts/lab/run_queue.py](scripts/lab/run_queue.py), [scripts/lab/retest.py](scripts/lab/retest.py) |
+| Analysis: error decomposition and bootstrap, beam-vs-greedy, CTC feasibility, learned filters, LM corpus overlap, session spectra, typing statistics, filter swap | [analyze_errors.py](scripts/analyze_errors.py), [beam_vs_greedy.py](scripts/beam_vs_greedy.py), [ctc_feasibility.py](scripts/ctc_feasibility.py), [filter_responses.py](scripts/filter_responses.py), [lm_overlap.py](scripts/lm_overlap.py), [session_spectra.py](scripts/session_spectra.py), [typing_stats.py](scripts/typing_stats.py), [lab/swap_frontend.py](scripts/lab/swap_frontend.py) |
+| Paper figures and tables | [scripts/paper/make_assets.py](scripts/paper/make_assets.py), [fig1_data.py](scripts/paper/fig1_data.py), [fig1_plot.py](scripts/paper/fig1_plot.py) |
+| Tests for the new encoders and metrics | [emg2qwerty/tests/encoders_test.py](emg2qwerty/tests/encoders_test.py), [metrics_test.py](emg2qwerty/tests/metrics_test.py) |
 
 ## Setup
 
-```shell
-# Install [git-lfs](https://git-lfs.github.com/) (for pretrained checkpoints)
-git lfs install
+**Environment.** We trained in the env built by [scripts/lab/setup_env.sh](scripts/lab/setup_env.sh): conda-forge
+Python 3.10 with pip-installed torch 2.3.0 (CUDA 12.1 wheels), pytorch-lightning 1.8.6, KenLM from
+`kpu/kenlm`, and `pip install --no-deps -e` of the repo. It expects the repo at `$ROOT/emg2qwerty` and creates
+the env at `$ROOT/env` (default `ROOT=~/ece147a`; conda path via `CONDA`):
 
-# Clone the repo, setup environment, and install local package
-git clone git@github.com:joe-lin-tech/emg2qwerty.git ~/emg2qwerty 
-cd ~/emg2qwerty
-conda env create -f environment.yml
-conda activate emg2qwerty
-pip install -e .
-
-# Download the dataset, extract, and symlink to ~/emg2qwerty/data
-cd ~ && wget https://fb-ctrl-oss.s3.amazonaws.com/emg2qwerty/emg2qwerty-data-2021-08.tar.gz
-tar -xvzf emg2qwerty-data-2021-08.tar.gz
-ln -s ~/emg2qwerty-data-2021-08 ~/emg2qwerty/data
+```bash
+ROOT=<parent-of-repo> bash scripts/lab/setup_env.sh
 ```
 
-## Data
+`requirements.txt` has nearly the same pins (`pip install -r requirements.txt && pip install -e .`).
+`environment.yml` is the inherited conda env with older pins (numpy 1.24.4, scipy 1.10.1, KenLM from
+`camel-kenlm`); we did not run with it. **KenLM is required even for training**: `emg2qwerty/decoder.py` imports
+`kenlm`, and the LM itself is in the repo (`models/lm/wikitext-103-6gram-charlm.bin`). Building KenLM needs a C++
+compiler and the Python headers. We ran on one RTX 2080 Ti; a 150-epoch run takes about 0.5 h (column `hours`
+in `results/summary/runs.csv`).
 
-The dataset consists of 1,136 files in total - 1,135 session files spanning 108 users and 346 hours of recording, and one `metadata.csv` file. Each session file is in a simple HDF5 format and includes the left and right sEMG signal data, prompted text, keylogger ground-truth, and their corresponding timestamps. `emg2qwerty.data.EMGSessionData` offers a programmatic read-only interface into the HDF5 session files.
+**Data.** Session files are read from `<repo>/data/<session>.hdf5` (`dataset.root: ${hydra:runtime.cwd}/data`
+in [config/base.yaml](config/base.yaml)). [scripts/lab/download_data.sh](scripts/lab/download_data.sh)
+downloads this subject's 18 sessions (~4.7 GB) from the course Box folder, using the file list in
+[sessions_89335547.tsv](scripts/lab/sessions_89335547.tsv):
 
-To load the `metadata.csv` file and print dataset statistics,
-
-```shell
-python scripts/print_dataset_stats.py
+```bash
+bash scripts/lab/download_data.sh data      # or download elsewhere and: ln -s <dir> data
 ```
 
-<p align="center">
-  <img src="https://user-images.githubusercontent.com/172884/131012947-66cab4c4-963c-4f1a-af12-47fea1681f09.png" alt="Dataset statistics" height="50%" width="50%">
-</p>
+**Split.** [config/user/single_user.yaml](config/user/single_user.yaml) (unchanged from the starter): 16 training
+sessions; val `2021-06-04-1622862148`; test `2021-06-02-1622682789`. `train_session_subset=[...]` indexes into
+the training list (data-efficiency and leave-two-out runs); val and test never change.
 
-To re-generate data splits,
+## Reproduce
 
-```shell
-python scripts/generate_splits.py
+### Check the reported numbers from `results/` (no GPU, no data)
+
+```bash
+# summary table (207 runs): byte-identical to the committed results/summary/runs.csv
+python scripts/collect_results.py results/runs --show-test --out runs_check.csv
+cmp runs_check.csv results/summary/runs.csv
+
+# the scripts below read logs/<queue>/<run>/ (the lab layout), so point logs/ at the export
+ln -s results/runs logs
+
+# final system: CER 6.57 [5.43, 7.74], S 179 / D 88 / I 37 of 4627 keys
+python scripts/analyze_errors.py logs/ensemble/conformer3_logprob:main
+
+# paper figures (frame_context, decoding, secondary) and tables (encoders.tex, final.tex) + numbers.json
+python scripts/paper/make_assets.py --out <out_dir>
+python scripts/paper/fig1_plot.py --out <out_dir>/figures     # Figure 1, from logs/analysis/fig1_segment.json
+
+# regenerate the val-selected tuned configs (jobs/e1_final.txt, jobs/e1_selection.json)
+python scripts/select_tuned.py
 ```
 
-The following figure visualizes the dataset splits for training, validation and testing of generic and personalized user models. Refer to the paper for details of the benchmark setup and data splits.
+`make_assets.py` prints `0 missing result files` when every input is present. It computes its own bootstrap
+(4000 resamples), so `final.tex` shows the interval to one decimal, [5.4, 7.7]; the two-decimal interval above
+comes from `analyze_errors.py` (10000 resamples).
 
-<p align="center">
-  <img src="https://user-images.githubusercontent.com/172884/131012465-504eccbf-8eac-4432-b8aa-0e453ad85b49.png" alt="Data splits">
-</p>
+### Train one run
 
-To re-format data in [EEG BIDS format](https://bids-specification.readthedocs.io/en/stable/04-modality-specific-files/03-electroencephalography.html),
+From `results/runs/arch/bilstm/command.txt` (BiLSTM, default recipe, seed 1501), with the lab paths replaced:
 
-```shell
-python scripts/convert_to_bids.py
+```bash
+python -m emg2qwerty.train model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 \
+  hydra.run.dir=<REPO>/logs/arch/bilstm
 ```
 
-## Training
+Expected (`results.json`): whole-session val CER 13.06, test CER 14.00 (greedy).
 
-Generic user model:
+### Evaluate a checkpoint only
 
-```shell
-python -m emg2qwerty.train \
-  user=generic \
-  trainer.accelerator=gpu trainer.devices=8 \
-  --multirun
+From `results/runs/arch/bilstm/eval_chunk4s/command.txt` (the same checkpoint, test session encoded in 4 s chunks,
+the protocol the paper uses for recurrent encoders):
+
+```bash
+python -m emg2qwerty.train model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 \
+  module.test_chunk_frames=500 train=False \
+  checkpoint='<REPO>/logs/arch/bilstm/checkpoints/epoch=147-step=17760.ckpt' \
+  hydra.run.dir=<REPO>/logs/arch/bilstm/eval_chunk4s
 ```
 
-Personalized user models:
+`scripts/lab/retest.py` writes this command for you from the run's own overrides and best checkpoint (the epoch
+and step in the file name depend on your run). Expected (`results_chunk4s.json`): val 13.31, test 15.09.
 
-```shell
-python -m emg2qwerty.train \
-  user="single_user" \
-  trainer.accelerator=gpu trainer.devices=1
+```bash
+python scripts/lab/retest.py --python "$(which python)" --tag chunk4s --chunk-seconds 4 logs/arch/bilstm
 ```
 
-If you are using a Slurm cluster, include "cluster=slurm" override in the argument list of above commands to pick up `config/cluster/slurm.yaml`. This overrides the Hydra Launcher to use [Submitit plugin](https://hydra.cc/docs/plugins/submitit_launcher). Refer to Hydra documentation for the list of available launcher plugins if you are not using a Slurm cluster.
+### Queues, final system
 
-## Testing
-
-Greedy decoding:
-
-```shell
-python -m emg2qwerty.train \
-  user="glob(user*)" \
-  checkpoint="${HOME}/emg2qwerty/models/personalized-finetuned/\${user}.ckpt" \
-  train=False trainer.accelerator=cpu \
-  decoder=ctc_greedy \
-  hydra.launcher.mem_gb=64 \
-  --multirun
+```bash
+python scripts/lab/run_queue.py jobs/arch.txt --slots 1 --python "$(which python)"   # -> logs/arch/<run>/
+python scripts/select_tuned.py              # after jobs/e1_tune.txt and jobs/e3_resolution.txt
+python scripts/lab/run_queue.py jobs/e1_final.txt --slots 1 --python "$(which python)"
+python scripts/ensemble.py logs/ensemble/conformer3_logprob logs/e1_final/conformer_tuned_s{1501,2,3} --mode logprob
+python scripts/decode_lm.py logs/ensemble/conformer3_logprob --tag main
 ```
 
-Beam-search decoding with 6-gram character-level language model:
+`run_queue.py`, `retest.py` and the `scripts/lab/*.sh` chains default to the lab interpreter
+`~/ece147a/env/bin/python` (`--python` or `PY=` overrides it). Queues skip runs that already have a
+`results.json`. The order we ran them in is in [scripts/lab/chain3.sh](scripts/lab/chain3.sh) and
+[chain4.sh](scripts/lab/chain4.sh). Ensemble members and mode are recorded in
+`results/runs/ensemble/conformer3_logprob/ensemble.json`.
 
-```shell
-python -m emg2qwerty.train \
-  user="glob(user*)" \
-  checkpoint="${HOME}/emg2qwerty/models/personalized-finetuned/\${user}.ckpt" \
-  train=False trainer.accelerator=cpu \
-  decoder=ctc_beam \
-  hydra.launcher.mem_gb=64 \
-  --multirun
-```
+## Experiment map
 
-The 6-gram character-level language model, used by the first-pass beam-search decoder above, is generated from [WikiText-103 raw dataset](https://huggingface.co/datasets/wikitext), and built using [KenLM](https://github.com/kpu/kenlm). The LM is available under `models/lm/`, both in the binary format, and the human-readable [ARPA format](https://cmusphinx.github.io/wiki/arpaformat/). These can be regenerated as follows:
+| Queue | Source | Runs | What it is | Used in (`make_assets.py` output) |
+|---|---|---|---|---|
+| `arch` | [jobs/arch.txt](jobs/arch.txt) | 8 | 7 encoders, default recipe, 150 epochs, seed 1501; `tds_faithful` = original CPU feature pipeline | `encoders.tex`, `final.tex` |
+| `e1_seeds` | [jobs/e1_seeds.txt](jobs/e1_seeds.txt) | 14 | the same, seeds 2 and 3 | `encoders.tex`, `final.tex` |
+| `e1_tune` | [jobs/e1_tune.txt](jobs/e1_tune.txt) | 50 | equal-budget grid: frame rate × SpecAugment × sampling rate, 75 epochs | `frame_context` (b); selection |
+| `e1_final` | `jobs/e1_final.txt`, written by `select_tuned.py` (not committed) | 21 | each encoder's val-selected config, 150 epochs, 3 seeds | `encoders.tex`, `decoding`, `frame_context` (c) |
+| `e3_resolution` | [jobs/e3_resolution.txt](jobs/e3_resolution.txt) | 36 | frame rate, sampling rate, band cut, low-pass control, no context trimming; TDS and BiLSTM, 75 epochs | `frame_context` (a), `secondary` (a) |
+| `frontend` | [jobs/frontend.txt](jobs/frontend.txt) | 6 | learnable filterbank (STFT or random init); `frontend_swap` = filters reset to the STFT | quoted in the text (PLAN §5–5.3) |
+| `e4_data` | [jobs/e4_data.txt](jobs/e4_data.txt) | 47 | 1–16 training sessions at ~9000 optimizer steps; date subsets | `secondary` (d) |
+| `supp_rf` | [jobs/supp_rf.txt](jobs/supp_rf.txt) | 4 | TDS with a 2 s / 4 s receptive field | `frame_context` (c) |
+| `supp_frame` | [jobs/supp_frame.txt](jobs/supp_frame.txt) | 8 | 62.5 Hz (TDS, BiLSTM) and 250 Hz (BiLSTM) at 150 epochs | `frame_context` (a) |
+| `supp_days` | [jobs/supp_days.txt](jobs/supp_days.txt) | 9 | leave-two-out by recording day (BiLSTM) | `secondary` (c) |
+| `ensemble` | no job file: `scripts/ensemble.py` + `scripts/decode_lm.py` | 6 | posterior / log-posterior averages: 3 Conformer seeds, 3 Transformer seeds, or all 6; final system `conformer3_logprob` (selected on val) | `final.tex`, `decoding` (b) |
 
-1. Build kenlm from source: <https://github.com/kpu/kenlm#compiling>
-2. Run `./scripts/lm/build_char_lm.sh <ngram_order>`
+Run counts are rows of `results/summary/runs.csv` (ensembles: directories under `results/runs/ensemble/`). The
+remaining `jobs/` files (`smoke*`, `bench*`, `core`) were development runs and are not exported. Paper figure and
+table numbers for each output: TODO(verify) once the paper is final (the paper source is not in this repo).
+
+## Results layout
+
+All small result files (configs, commands, metrics, predictions, TensorBoard logs) are in [results/](results/).
+[results/README.md](results/README.md) describes the per-run files, the queues and how the export was made.
+
+## Notes for graders
+
+- **Not in the repo:** model checkpoints (27 GB) and saved emissions (12 GB) stay on the lab machine. Retraining
+  needs the data and a GPU. Re-running LM decoding or the ensemble needs the emissions, which a training or
+  `retest.py` run writes to `test_outputs/` and `valfull_outputs/`.
+- **Insertion/deletion names are swapped in the logs.** The released `CharacterErrorRates` edits the prediction
+  into the target, so the logged `IER` is the model's *deletion* rate and `DER` its *insertion* rate. Logged
+  `results.json` files keep the released names; `runs.csv`, `analyze_errors.py` and the paper use the model's
+  point of view (`model_error_counts` in [emg2qwerty/metrics.py](emg2qwerty/metrics.py)).
+- **Selection used val only, but test was visible.** Checkpoints, tuned configs, ensembles and LM weights were
+  selected on the validation session. Every run also evaluated the test session when it finished, so test numbers
+  were visible during development. The 1 kHz half of the tuning grid was added after seeing E3's val and test
+  results; `select_tuned.py` also records the choice on the pre-planned 2 kHz half. Both are disclosed in the
+  paper (and in [docs/PLAN.md](docs/PLAN.md) §6).
+- **Training is deterministic on our setup.** Runs are seeded (`pl.seed_everything(seed, workers=True)`).
+  Retraining an identical config gave byte-identical val and test predictions:
+  `e4_data/bilstm_n16` vs `e3_resolution/bilstm_hop16_s1501`, and `supp_days/bilstm_all16_s2` vs
+  `e3_resolution/bilstm_hop16_s2`. `trainer.deterministic` is not set, so other GPUs or library versions may
+  differ.
+- **No pretrained weights.** We did not use `generic.ckpt` or any public model trained on this subject's data.
+  `generic.ckpt` was trained on this subject's course val and test sessions
+  ([survey](docs/reports/emg2qwerty%20相关工作与方法调研.md)), so we removed the released checkpoints (commit
+  `60c6eb8`) and trained every model from random initialization.
+
+## Acknowledgements
+
+Based on the ECE C147/247 course starter repo by Calvin Pang and joe-lin-tech
+([joe-lin-tech/emg2qwerty](https://github.com/joe-lin-tech/emg2qwerty)), which is built on Meta's
+[emg2qwerty](https://github.com/facebookresearch/emg2qwerty) (code, dataset, TDS baseline, CTC decoders and the
+WikiText-103 6-gram character LM in `models/lm/`).
 
 ## License
 
-emg2qwerty is CC-BY-NC-4.0 licensed, as found in the LICENSE file.
+emg2qwerty is CC-BY-NC-SA-4.0 licensed, as found in the LICENSE file.
 
 ## Citing emg2qwerty
 
