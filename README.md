@@ -8,9 +8,10 @@ front end, recipe and step budget, with 3 seeds each, before and after an equal-
 decoded greedily, with beam search, and with beam search plus a 6-gram character LM. The final system averages
 the log-posteriors of three tuned Conformer seeds and decodes them with beam search and the LM. Its test CER is
 **6.57%** (95% paired bootstrap interval over prompts **[5.43, 7.74]**); all choices were made on the
-validation session (val CER 5.88%). The paper's main claim: sequence encoders beat the TDS baseline because of how
-they use context, not because they see more of it. With the same 2 s of context, BiLSTM reaches 13.2% test CER
-against 21.0% for a TDS with a 2 s receptive field, and widening TDS to 4 s does not help. On this dataset the
+validation session (val CER 5.88%). The paper's main claim: context use, not context length, separates the sequence encoders from the TDS
+baseline. A longer receptive field does not help TDS (21.9%, 20.9% and 21.5% test CER at 1, 2 and 4 s). Centring
+the field on the output, which gives TDS more than the baseline's 0.1 s of lookahead, lowers its error to 19.7%
+(1 s) and 19.3% (2 s), but a BiLSTM limited at inference to the same 1 s on each side of the output reaches 15.9%. On this dataset the
 LM acts as a spelling prior: it cuts errors on ordinary typing by 47–60% but adds errors inside
 error-correction episodes (a key typed, then deleted with backspace).
 
@@ -140,8 +141,8 @@ python scripts/decode_lm.py logs/ensemble/conformer3_logprob --tag main
 
 `run_queue.py`, `retest.py` and the `scripts/lab/*.sh` chains default to the lab interpreter
 `~/ece147a/env/bin/python` (`--python` or `PY=` overrides it). Queues skip runs that already have a
-`results.json`. The order we ran them in is in [scripts/lab/chain3.sh](scripts/lab/chain3.sh) and
-[chain4.sh](scripts/lab/chain4.sh). Ensemble members and mode are recorded in
+`results.json`. The order we ran them in is in [scripts/lab/chain3.sh](scripts/lab/chain3.sh) to
+[chain7.sh](scripts/lab/chain7.sh). Ensemble members and mode are recorded in
 `results/runs/ensemble/conformer3_logprob/ensemble.json`.
 
 ## Experiment map
@@ -151,12 +152,16 @@ python scripts/decode_lm.py logs/ensemble/conformer3_logprob --tag main
 | `arch` | [jobs/arch.txt](jobs/arch.txt) | 8 | 7 encoders, default recipe, 150 epochs, seed 1501; `tds_faithful` = original CPU feature pipeline | `encoders.tex`, `final.tex` |
 | `e1_seeds` | [jobs/e1_seeds.txt](jobs/e1_seeds.txt) | 14 | the same, seeds 2 and 3 | `encoders.tex`, `final.tex` |
 | `e1_tune` | [jobs/e1_tune.txt](jobs/e1_tune.txt) | 50 | equal-budget grid: frame rate × SpecAugment × sampling rate, 75 epochs | `frame_context` (b); selection |
-| `e1_final` | `jobs/e1_final.txt`, written by `select_tuned.py` (not committed) | 21 | each encoder's val-selected config, 150 epochs, 3 seeds | `encoders.tex`, `decoding`, `frame_context` (c) |
+| `e1_final` | `jobs/e1_final.txt`, written by `select_tuned.py` (not committed) | 21 | each encoder's val-selected config, 150 epochs, 3 seeds | `encoders.tex`, `decoding`, `app_context` |
 | `e3_resolution` | [jobs/e3_resolution.txt](jobs/e3_resolution.txt) | 36 | frame rate, sampling rate, band cut, low-pass control, no context trimming; TDS and BiLSTM, 75 epochs | `frame_context` (a), `secondary` (a) |
 | `frontend` | [jobs/frontend.txt](jobs/frontend.txt) | 6 | learnable filterbank (STFT or random init); `frontend_swap` = filters reset to the STFT | quoted in the text (PLAN §5–5.3) |
 | `e4_data` | [jobs/e4_data.txt](jobs/e4_data.txt) | 47 | 1–16 training sessions at ~9000 optimizer steps; date subsets | `secondary` (d) |
-| `supp_rf` | [jobs/supp_rf.txt](jobs/supp_rf.txt) | 4 | TDS with a 2 s / 4 s receptive field | `frame_context` (c) |
+| `supp_rf` | [jobs/supp_rf.txt](jobs/supp_rf.txt) | 4 | TDS with a 2 s / 4 s receptive field, 75 epochs | `app_context.tex` |
+| `supp_rf150` | [jobs/supp_rf150.txt](jobs/supp_rf150.txt) | 6 | the same at 150 epochs, 3 seeds | `frame_context` (c), Fig. 1 |
+| `supp_sym` | [jobs/supp_sym.txt](jobs/supp_sym.txt) | 9 | TDS with the receptive field centred on the output (1 / 2 / 4 s), 150 epochs, 3 seeds. The matching limited-view evaluations of the default BiLSTMs (`retest.py --view-seconds`) are `results_view*.json` under `arch/bilstm` and `e1_seeds/bilstm_s*` | `frame_context` (c), Fig. 1, `app_views.tex` |
 | `supp_frame` | [jobs/supp_frame.txt](jobs/supp_frame.txt) | 8 | 62.5 Hz (TDS, BiLSTM) and 250 Hz (BiLSTM) at 150 epochs | `frame_context` (a) |
+| `supp_fs150` | [jobs/supp_fs150.txt](jobs/supp_fs150.txt) | 3 | BiLSTM with 1 kHz input at 150 epochs | `secondary` (a) |
+| `supp_data_tf` | [jobs/supp_data_tf.txt](jobs/supp_data_tf.txt) | 13 | Transformer at 62.5 Hz, 1–16 training sessions at ~9000 optimizer steps | `secondary` (d) |
 | `supp_days` | [jobs/supp_days.txt](jobs/supp_days.txt) | 9 | leave-two-out by recording day (BiLSTM) | `secondary` (c) |
 | `ensemble` | no job file: `scripts/ensemble.py` + `scripts/decode_lm.py` | 6 | posterior / log-posterior averages: 3 Conformer seeds, 3 Transformer seeds, or all 6; final system `conformer3_logprob` (selected on val) | `final.tex`, `decoding` (b) |
 
