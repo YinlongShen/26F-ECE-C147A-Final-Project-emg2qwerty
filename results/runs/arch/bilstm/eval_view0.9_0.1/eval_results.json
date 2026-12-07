@@ -1,0 +1,44 @@
+{
+  "val_metrics": [
+    {
+      "val/loss": 0.6122331619262695,
+      "val/CER": 13.73504638671875,
+      "val/IER": 3.4337615966796875,
+      "val/DER": 1.2627381086349487,
+      "val/SER": 9.038546562194824
+    }
+  ],
+  "valfull_metrics": [
+    {
+      "valfull/CER": 27.210433959960938,
+      "valfull/IER": 14.389920234680176,
+      "valfull/DER": 1.8125553131103516,
+      "valfull/SER": 11.007957458496094
+    }
+  ],
+  "test_metrics": [
+    {
+      "test/CER": 30.905553817749023,
+      "test/IER": 18.997190475463867,
+      "test/DER": 1.2967365980148315,
+      "test/SER": 10.611627578735352
+    }
+  ],
+  "best_checkpoint": "/home/sci-lab/ece147a/emg2qwerty/logs/arch/bilstm/checkpoints/epoch=147-step=17760.ckpt",
+  "num_params": 5712291,
+  "train_seconds": 347.360716342926,
+  "epochs_trained": null,
+  "optimizer_steps": null,
+  "train_windows": null,
+  "train_minutes": null,
+  "overrides": [
+    "model=bilstm_ctc",
+    "transforms=gpu",
+    "+trainer.precision=16",
+    "num_workers=8",
+    "module.test_chunk_frames=12",
+    "+module.test_chunk_context=[112,12]",
+    "train=False",
+    "checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/arch/bilstm/checkpoints/epoch=147-step=17760.ckpt'"
+  ]
+}

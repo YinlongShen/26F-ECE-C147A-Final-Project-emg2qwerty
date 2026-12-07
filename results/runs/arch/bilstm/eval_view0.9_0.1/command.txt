@@ -1,0 +1,1 @@
+/home/sci-lab/ece147a/env/bin/python -m emg2qwerty.train model=bilstm_ctc transforms=gpu +trainer.precision=16 num_workers=8 module.test_chunk_frames=12 +module.test_chunk_context=[112,12] train=False checkpoint='/home/sci-lab/ece147a/emg2qwerty/logs/arch/bilstm/checkpoints/epoch=147-step=17760.ckpt' hydra.run.dir=/home/sci-lab/ece147a/emg2qwerty/logs/arch/bilstm/eval_view0.9_0.1

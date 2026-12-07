@@ -1,0 +1,70 @@
+12-07 07:56:32 chain6: jobs/supp_sym.txt
+12-07 07:56:32 chain6: view0.9_0.1 logs/arch/bilstm
+12-07 07:56:32 start tds_sym1s_s1501  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 datamodule.padding=[1000,1000]
+bilstm [view0.9_0.1]: whole-session val CER 27.210 (351 s)
+12-07 08:02:24 chain6: view0.9_0.1 logs/e1_seeds/bilstm_s2
+bilstm_s2 [view0.9_0.1]: whole-session val CER 26.326 (350 s)
+12-07 08:08:15 chain6: view0.9_0.1 logs/e1_seeds/bilstm_s3
+bilstm_s3 [view0.9_0.1]: whole-session val CER 27.763 (349 s)
+12-07 08:14:05 chain6: view1.8_0.2 logs/arch/bilstm
+bilstm [view1.8_0.2]: whole-session val CER 16.424 (475 s)
+12-07 08:22:01 chain6: view1.8_0.2 logs/e1_seeds/bilstm_s2
+bilstm_s2 [view1.8_0.2]: whole-session val CER 16.512 (475 s)
+12-07 08:29:58 chain6: view1.8_0.2 logs/e1_seeds/bilstm_s3
+bilstm_s3 [view1.8_0.2]: whole-session val CER 17.087 (475 s)
+12-07 08:37:54 chain6: view3.6_0.4 logs/arch/bilstm
+12-07 08:40:35 end   tds_sym1s_s1501  ok  44.0 min
+12-07 08:40:35 start tds_sym2s_s1501  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.encoder.kernel_width=63 datamodule.padding=[2000,2000]
+bilstm [view3.6_0.4]: whole-session val CER 13.594 (694 s)
+12-07 08:49:30 chain6: view3.6_0.4 logs/e1_seeds/bilstm_s2
+bilstm_s2 [view3.6_0.4]: whole-session val CER 13.373 (707 s)
+12-07 09:01:18 chain6: view3.6_0.4 logs/e1_seeds/bilstm_s3
+bilstm_s3 [view3.6_0.4]: whole-session val CER 14.302 (704 s)
+12-07 09:13:03 chain6: view0.9_0.2 logs/arch/bilstm
+bilstm [view0.9_0.2]: whole-session val CER 18.347 (364 s)
+12-07 09:19:08 chain6: view0.9_0.2 logs/e1_seeds/bilstm_s2
+bilstm_s2 [view0.9_0.2]: whole-session val CER 16.888 (362 s)
+12-07 09:25:11 chain6: view0.9_0.2 logs/e1_seeds/bilstm_s3
+bilstm_s3 [view0.9_0.2]: whole-session val CER 17.175 (368 s)
+12-07 09:31:20 chain6: view0.9_0.4 logs/arch/bilstm
+12-07 09:33:18 end   tds_sym2s_s1501  ok  52.7 min
+12-07 09:33:18 start tds_sym1s_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 datamodule.padding=[1000,1000]
+bilstm [view0.9_0.4]: whole-session val CER 14.965 (363 s)
+12-07 09:37:24 chain6: view0.9_0.4 logs/e1_seeds/bilstm_s2
+bilstm_s2 [view0.9_0.4]: whole-session val CER 14.191 (390 s)
+12-07 09:43:56 chain6: view0.9_0.4 logs/e1_seeds/bilstm_s3
+bilstm_s3 [view0.9_0.4]: whole-session val CER 14.655 (387 s)
+12-07 09:50:24 chain6: view0.9_0.8 logs/arch/bilstm
+bilstm [view0.9_0.8]: whole-session val CER 14.346 (442 s)
+12-07 09:57:48 chain6: view0.9_0.8 logs/e1_seeds/bilstm_s2
+bilstm_s2 [view0.9_0.8]: whole-session val CER 13.572 (438 s)
+12-07 10:05:06 chain6: view0.9_0.8 logs/e1_seeds/bilstm_s3
+bilstm_s3 [view0.9_0.8]: whole-session val CER 14.036 (436 s)
+12-07 10:12:24 chain6: view0.9_1.6 logs/arch/bilstm
+12-07 10:17:20 end   tds_sym1s_s2  ok  44.0 min
+12-07 10:17:20 start tds_sym2s_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.encoder.kernel_width=63 datamodule.padding=[2000,2000]
+bilstm [view0.9_1.6]: whole-session val CER 13.837 (499 s)
+12-07 10:20:44 chain6: view0.9_1.6 logs/e1_seeds/bilstm_s2
+bilstm_s2 [view0.9_1.6]: whole-session val CER 13.329 (542 s)
+12-07 10:29:48 chain6: view0.9_1.6 logs/e1_seeds/bilstm_s3
+bilstm_s3 [view0.9_1.6]: whole-session val CER 13.683 (542 s)
+12-07 10:38:51 chain6: view0.5_0.5 logs/arch/bilstm
+bilstm [view0.5_0.5]: whole-session val CER 17.131 (350 s)
+12-07 10:44:43 chain6: view0.5_0.5 logs/e1_seeds/bilstm_s2
+bilstm_s2 [view0.5_0.5]: whole-session val CER 15.517 (352 s)
+12-07 10:50:36 chain6: view0.5_0.5 logs/e1_seeds/bilstm_s3
+bilstm_s3 [view0.5_0.5]: whole-session val CER 15.805 (351 s)
+12-07 10:56:29 chain6: view1.0_1.0 logs/arch/bilstm
+bilstm [view1.0_1.0]: whole-session val CER 13.727 (491 s)
+12-07 11:04:41 chain6: view1.0_1.0 logs/e1_seeds/bilstm_s2
+12-07 11:08:03 end   tds_sym2s_s2  ok  50.7 min
+12-07 11:08:03 start tds_sym1s_s3  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 datamodule.padding=[1000,1000]
+bilstm_s2 [view1.0_1.0]: whole-session val CER 13.439 (453 s)
+12-07 11:12:16 chain6: view1.0_1.0 logs/e1_seeds/bilstm_s3
+bilstm_s3 [view1.0_1.0]: whole-session val CER 13.882 (472 s)
+12-07 11:20:08 chain6: views done
+12-07 11:42:45 end   tds_sym1s_s3  ok  34.7 min
+12-07 11:42:45 start tds_sym2s_s3  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.encoder.kernel_width=63 datamodule.padding=[2000,2000]
+12-07 12:17:47 end   tds_sym2s_s3  ok  35.0 min
+12-07 12:18:07 queue finished
+12-07 12:18:07 chain6: all done

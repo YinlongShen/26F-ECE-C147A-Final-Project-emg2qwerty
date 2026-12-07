@@ -26,7 +26,7 @@ from matplotlib.lines import Line2D  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
-from analyze_errors import load_system, per_prompt_errors  # noqa: E402
+from analyze_errors import BS, ENTER, load_system, per_prompt_errors  # noqa: E402
 from make_jobs import TUNE_CONFIGS, tune_source  # noqa: E402
 
 LOGS = REPO / "logs"
@@ -49,6 +49,15 @@ INK, INK2, GRID, LIGHT = "#191919", "#666666", "#e6e6e6", "#b3b3b3"
 TDS_RF150 = {1: ["arch/tds", "e1_seeds/tds_s2", "e1_seeds/tds_s3"],
              2: [f"supp_rf150/tds_rf2s_s{s}" for s in SEEDS],
              4: [f"supp_rf150/tds_rf4s_s{s}" for s in SEEDS]}
+# A6. Views: seconds of signal every output frame sees before and after it. The default-recipe
+# BiLSTMs are decoded without retraining under each view (retest.py --view-seconds, results tag
+# _view<past>_<future>): the views of TDS at a 1 / 2 / 4 s receptive field (0.9 past : 0.1 future),
+# a sweep of the lookahead at 0.9 s of past, and the centred views of the TDS runs below.
+VIEW_TDS = {1: "0.9_0.1", 2: "1.8_0.2", 4: "3.6_0.4"}
+VIEW_LOOKAHEAD = {0.1: "0.9_0.1", 0.2: "0.9_0.2", 0.4: "0.9_0.4", 0.8: "0.9_0.8", 1.6: "0.9_1.6"}
+VIEW_SYM = {1: "0.5_0.5", 2: "1.0_1.0"}
+# TDS retrained with its receptive field centred on the output frame (1 s: 0.5 + 0.5 s, 2 s: 1 + 1 s)
+TDS_SYM = {w: [f"supp_sym/tds_sym{w}s_s{s}" for s in SEEDS] for w in (1, 2)}
 # BiLSTM with 1 kHz input at the default 150-epoch budget (A5); 2 kHz = the default recipe
 FS1K150 = [f"supp_fs150/bilstm_fs1000_s{s}" for s in SEEDS]
 MISSING: list[str] = []
@@ -155,6 +164,40 @@ def paired_ci(a: list[str], b: list[str], n: int = 4000) -> dict:
             "ci95": [round(float(np.percentile(diff, 2.5)), 3), round(float(np.percentile(diff, 97.5)), 3)]}
 
 
+def prompt_types(target: str) -> list[str]:
+    """Type of every prompt of a session target: each session opens, is halved and (train, test)
+    closes with the pangram; the prompts between the first two pangrams are random dictionary
+    words, those after the second are consecutive sentences cut into four-word prompts."""
+    def typed(p: str) -> str:
+        out: list[str] = []
+        for ch in p:
+            if ch == BS:
+                out[-1:] = []
+            else:
+                out.append(ch)
+        return "".join(out)
+
+    prompts = target.split(ENTER)
+    if prompts and prompts[-1] == "":
+        prompts = prompts[:-1]
+    pang = [i for i, q in enumerate(prompts) if "quick brown fox" in typed(q)]
+    assert len(pang) == 3, pang
+    return ["pangram" if i in pang else "words" if pang[0] < i < pang[1] else "sentences" if pang[1] < i < pang[2]
+            else "other" for i in range(len(prompts))]
+
+
+def masked_ci(a: list[str], b: list[str], mask: np.ndarray, n: int = 4000) -> dict:
+    """paired_ci restricted to the prompts in mask (resampling those prompts only)."""
+    ea, na = pooled(a)
+    eb, nb = pooled(b)
+    sel = np.flatnonzero(mask)
+    idx = sel[np.random.default_rng(0).integers(0, len(sel), size=(n, len(sel)))]
+    diff = 100 * ea[idx].sum(1) / na[idx].sum(1) - 100 * eb[idx].sum(1) / nb[idx].sum(1)
+    ca, cb = 100 * ea[sel].sum() / na[sel].sum(), 100 * eb[sel].sum() / nb[sel].sum()
+    return {"a": round(ca, 2), "b": round(cb, 2), "diff": round(ca - cb, 3),
+            "ci95": [round(float(np.percentile(diff, 2.5)), 3), round(float(np.percentile(diff, 97.5)), 3)]}
+
+
 def specs(arch: str, recipe: str, protocol: str, lm: bool) -> list[str]:
     out = []
     for r in runs(arch, recipe):
@@ -207,8 +250,10 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
     ax.set_xlabel("Frame rate (Hz)")
     ax.set_ylabel("Test CER (%)")
     ax.set_title("(a) Frame rate", loc="left")
-    ax.legend([Line2D([], [], color=INK2, marker="o", ms=3), Line2D([], [], color=INK2, ls="--", marker="o", ms=3, mfc="white")],
-              ["75 epochs", "150 epochs"], loc="upper left", handlelength=2.2)
+    ax.legend([Line2D([], [], color=COLORS["tds"], marker="s", ms=3.6), Line2D([], [], color=COLORS["bilstm"], marker="o", ms=3.4),
+               Line2D([], [], color=INK2, marker="o", ms=3), Line2D([], [], color=INK2, ls="--", marker="o", ms=3, mfc="white")],
+              ["TDS", "BiLSTM", "75 epochs", "150 epochs"], loc="upper left", handlelength=2.0, labelspacing=0.25,
+              borderaxespad=0.1)
 
     # (b) paired 62.5 vs 125 Hz effect per encoder in the tuning grid (test)
     ax = axes[1]
@@ -243,8 +288,76 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
                        "val_better": sum(x < 0 for x in all_v), "test_mean": round(mean(all_t), 2),
                        "val_mean": round(mean(all_v), 2)}
 
-    # (c) visible context window (tuned encoders) and the TDS receptive field
+    # (c) lookahead: default recipe throughout. TDS is retrained for every view; the three
+    # BiLSTMs are the same models decoded under each view (no retraining).
     ax = axes[2]
+    ctx = numbers.setdefault("context", {})
+    views = numbers.setdefault("views", {})
+    bil = runs("bilstm", "default")
+
+    def view_values(tag: str) -> list[float]:
+        v = values(bil, "test", f"_view{tag}")
+        if len(v) == len(bil):
+            views[f"bilstm_{tag}"] = {"test": [round(x, 2) for x in v],
+                                      "val": [round(x, 2) for x in values(bil, "val", f"_view{tag}")]}
+            return v
+        return []
+
+    tds150 = {}
+    for w, run_list in TDS_RF150.items():
+        v = values(run_list)
+        if len(v) == len(run_list):
+            tds150[w] = v
+            ctx[f"tds_rf150_{w}s"] = [round(x, 2) for x in v]
+    tds_sym = {}
+    for w, run_list in TDS_SYM.items():
+        v = values(run_list)
+        if len(v) == len(run_list):
+            tds_sym[w] = v
+            views[f"tds_sym_{w}s"] = {"test": [round(x, 2) for x in v],
+                                      "val": [round(x, 2) for x in values(run_list, "val")]}
+    look = {f: view_values(tag) for f, tag in VIEW_LOOKAHEAD.items()}
+    look = {f: v for f, v in look.items() if v}
+    same = {0.1 * w: view_values(tag) for w, tag in VIEW_TDS.items()}
+    centred = {0.5 * w: view_values(tag) for w, tag in VIEW_SYM.items()}
+    B, T = COLORS["bilstm"], COLORS["tds"]
+    if look:
+        ax.plot(list(look), [mean(v) for v in look.values()], color=B, marker="o", ms=3.4, zorder=3)
+    pts = {f: v for f, v in {**same, **centred}.items() if v and f != 0.1}
+    ax.plot(list(pts), [mean(v) for v in pts.values()], ls="none", marker="o", ms=3.6, mfc="white", mec=B,
+            mew=0.9, zorder=4)
+    if tds150:
+        ax.plot([0.1 * w for w in tds150], [mean(v) for v in tds150.values()], color=T, marker="s", ms=3.6, zorder=3)
+        for w, v in tds150.items():
+            ax.annotate(f"{w} s", (0.1 * w, mean(v) + 0.7), ha="center", va="bottom", fontsize=6.0, color=INK2)
+    if tds_sym:
+        ax.plot([0.5 * w for w in tds_sym], [mean(v) for v in tds_sym.values()], color=T, ls="--", lw=1.0,
+                marker="s", ms=3.6, mfc="white", mec=T, mew=0.9, zorder=3)
+    style_log2(ax, [0.1, 0.2, 0.4, 0.8, 1.6], ["0.1", "0.2", "0.4", "0.8", "1.6"])
+    ax.set_ylim(13, 32)
+    ax.set_xlim(0.085, 1.9)
+    ax.set_yticks([15, 20, 25, 30])
+    ax.set_xlabel("Lookahead (s)")
+    ax.set_title("(c) Lookahead", loc="left")
+    handles = [Line2D([], [], color=T, marker="s", ms=3.6, lw=1.1),
+               Line2D([], [], color=T, ls="--", marker="s", ms=3.6, mfc="white", lw=1.0),
+               Line2D([], [], color=B, marker="o", ms=3.4, lw=1.1),
+               Line2D([], [], color=B, ls="none", marker="o", ms=3.6, mfc="white", mew=0.9)]
+    labels = ["TDS, 9:1 field", "TDS, centred", "BiLSTM, 0.9 s past", "BiLSTM, TDS view"]
+    if not tds_sym:
+        handles.pop(1), labels.pop(1)
+    ax.legend(handles, labels, loc="upper right", handlelength=1.7, handletextpad=0.4, borderaxespad=0.0,
+              labelspacing=0.22, fontsize=6.2)
+
+    # the two encoders of (a) are labelled directly; (b) names its encoders on the axis
+    fig.tight_layout(w_pad=1.0)
+    save(fig, out, "frame_context")
+
+
+def figure_app_context(out: Path, numbers: dict) -> None:
+    """Appendix: test CER against a symmetric visible window, tuned encoders, and the default-recipe
+    BiLSTM with TDS retrained at a 1 / 2 / 4 s receptive field."""
+    fig, ax = plt.subplots(figsize=(3.4, 2.3))
     windows = [1, 2, 4, 8]
     ctx = numbers.setdefault("context", {})
     for arch in ("bilstm", "bigru", "tds_bilstm", "lstm_causal", "conformer", "transformer"):
@@ -256,7 +369,7 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
             ctx[f"{arch}_{w}s"] = [round(x, 2) for x in v]
         shown = [m if m is not None and m < 32 else np.nan for m in means]
         ax.errorbar(windows, shown, yerr=stds, color=COLORS[arch], marker=MARKERS[arch], ms=3.4,
-                    lw=1.1, elinewidth=0.6, capsize=1.2, zorder=3)
+                    lw=1.1, elinewidth=0.6, capsize=1.2, zorder=3, label=SHORT[arch])
         for w, m in zip(windows, means):
             if m is not None and m >= 32:  # off the scale: an arrowhead at the top edge
                 ax.scatter([w * 1.12], [31.4], marker="^", s=14, color=COLORS[arch], zorder=4, clip_on=False)
@@ -270,7 +383,6 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
         v = values(run_list)
         if len(v) == len(run_list):
             tds150[w] = v
-            ctx[f"tds_rf150_{w}s"] = [round(x, 2) for x in v]
         v = values(runs("bilstm", "default"), "test", f"_ctx{w}s")
         if len(v) == len(SEEDS):
             bil150[w] = v
@@ -282,28 +394,18 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
         v = values([f"e3_resolution/bilstm_hop16_s{s}" for s in (1501, 2)], "test", f"_ctx{w}s")
         if v:
             ctx[f"bilstm_75ep_{w}s"] = [round(x, 2) for x in v]
-    for d, arch, marker, ms in ((tds150, "tds", "s", 3.6), (bil150, "bilstm", "o", 3.4)):
+    for d, arch, marker, ms, name in ((tds150, "tds", "s", 3.6, "TDS, receptive field 1/2/4 s"),
+                                      (bil150, "bilstm", "o", 3.4, "BiLSTM, default recipe")):
         if d:
             ax.plot(list(d), [mean(v) for v in d.values()], color=COLORS[arch], ls="--", lw=1.1,
-                    marker=marker, ms=ms, mfc="white", mec=COLORS[arch], mew=0.9, zorder=3)
+                    marker=marker, ms=ms, mfc="white", mec=COLORS[arch], mew=0.9, zorder=3, label=name)
     style_log2(ax, windows, ["1", "2", "4", "8"])
     ax.set_ylim(10, 32)
     ax.set_xlim(0.85, 11)
-    ax.set_xlabel("Visible context (s)")
-    ax.set_title("(c) Context window", loc="left")
-
-    handles = [Line2D([], [], color=COLORS[a], marker=MARKERS[a], ms=3.6, lw=1.1) for a in ENCODERS if a != "tds"]
-    labels = [SHORT[a] for a in ENCODERS if a != "tds"]
-    # five columns filled column by column; a blank slot puts both dashed lines of (c) in the last one
-    handles = [Line2D([], [], color=COLORS["tds"], marker="s", ms=3.6, lw=1.1)] + handles + [
-        Line2D([], [], color="none"),
-        Line2D([], [], color=COLORS["tds"], ls="--", marker="s", ms=3.6, mfc="white", lw=1.1),
-        Line2D([], [], color=COLORS["bilstm"], ls="--", marker="o", ms=3.4, mfc="white", lw=1.1)]
-    labels = ["TDS"] + labels + ["", "TDS, receptive field 1/2/4 s (c)", "BiLSTM, same recipe (c)"]
-    fig.legend(handles, labels, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.13), columnspacing=1.0,
-               handlelength=2.0, handletextpad=0.4)
-    fig.tight_layout(w_pad=1.0)
-    save(fig, out, "frame_context")
+    ax.set_xlabel("Visible window per output frame (s)")
+    ax.set_ylabel("Test CER (%)")
+    ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
+    save(fig, out, "app_context")
 
 
 # ----------------------------------------------------------------------------- figure 2
@@ -654,9 +756,80 @@ def statistics(numbers: dict) -> None:
         a = [str(LOGS / f"supp_days/bilstm_{key}_s{s}/eval_chunk4s") for s in (1501, 2)]
         if all(Path(x, "test_outputs/decodings.json").exists() for x in a + base):
             pairs[f"days_{key}_vs_all16_4s"] = (a, base)
+    # A6: the default BiLSTMs under a limited view against TDS trained for that view, the steps
+    # of the lookahead and past sweeps, and TDS with a centred receptive field
+    def view(tag: str) -> list[str]:
+        return [str(LOGS / r / f"eval_view{tag}") for r in runs("bilstm", "default")]
+
+    rf = {w: [str(LOGS / r) for r in v] for w, v in TDS_RF150.items()}
+    sym = {w: [str(LOGS / r) for r in v] for w, v in TDS_SYM.items()}
+    chunk4 = [str(LOGS / r / "eval_chunk4s") for r in runs("bilstm", "default")]
+    view_pairs = {f"bilstm_view{VIEW_TDS[w]}_vs_tds_rf{w}s": (view(VIEW_TDS[w]), rf[w]) for w in rf}
+    view_pairs.update({
+        "bilstm_view0.9_0.4_vs_tds_rf4s": (view("0.9_0.4"), rf[4]),
+        "bilstm_view0.9_0.2_vs_tds_rf2s": (view("0.9_0.2"), rf[2]),
+        "bilstm_view0.9_0.2_vs_view0.9_0.1": (view("0.9_0.2"), view("0.9_0.1")),
+        "bilstm_view0.9_0.4_vs_view0.9_0.2": (view("0.9_0.4"), view("0.9_0.2")),
+        "bilstm_view0.9_0.4_vs_view0.9_0.1": (view("0.9_0.4"), view("0.9_0.1")),
+        "bilstm_view0.9_0.8_vs_view0.9_0.4": (view("0.9_0.8"), view("0.9_0.4")),
+        "bilstm_view0.9_1.6_vs_view0.9_0.8": (view("0.9_1.6"), view("0.9_0.8")),
+        "bilstm_view0.9_1.6_vs_view0.9_0.4": (view("0.9_1.6"), view("0.9_0.4")),
+        "bilstm_view1.8_0.2_vs_view0.9_0.2": (view("1.8_0.2"), view("0.9_0.2")),
+        "bilstm_view3.6_0.4_vs_view0.9_0.4": (view("3.6_0.4"), view("0.9_0.4")),
+        "bilstm_view0.9_1.6_vs_chunk4s": (view("0.9_1.6"), chunk4),
+        "tds_rf2s_vs_rf1s": (rf[2], rf[1]), "tds_rf4s_vs_rf1s": (rf[4], rf[1]),
+    })
+    for w in sym:
+        view_pairs[f"tds_sym{w}s_vs_tds_rf{w}s"] = (sym[w], rf[w])
+        view_pairs[f"bilstm_view{VIEW_SYM[w]}_vs_tds_sym{w}s"] = (view(VIEW_SYM[w]), sym[w])
+    view_pairs["tds_sym2s_vs_tds_sym1s"] = (sym[2], sym[1])
+    view_pairs["bilstm_view1.0_1.0_vs_view0.5_0.5"] = (view("1.0_1.0"), view("0.5_0.5"))
+    view_pairs["tds_sym2s_vs_tds_rf1s"] = (sym[2], rf[1])
+    view_pairs["bilstm_chunk4s_vs_tds_sym2s"] = (chunk4, sym[2])
+    view_pairs["tds_sym1s_vs_tds_rf4s"] = (sym[1], rf[4])
+    for name, (a, b) in view_pairs.items():
+        if all(Path(x, "test_outputs/decodings.json").exists() for x in a + b):
+            pairs[name] = (a, b)
+        else:
+            MISSING.append(f"paired_ci {name}")
     for name, (a, b) in pairs.items():
         if a and b and len(a) == len(b):
             ci[name] = paired_ci(a, b)
+
+    # Prompt types on the test session: random words vs sentence fragments (the pangram, three
+    # prompts, is left out of the split). The encoder comparison, the LM and the context effects
+    # by type.
+    _, _, targets = load_system(specs("tds", "default", "4s", False)[0], "test")
+    types = np.array(prompt_types(targets[0]))
+    bounds = [i for i, c in enumerate(targets[0]) if c == ENTER]
+    starts = ([0] + [b + 1 for b in bounds])[:len(types)]
+    lengths = np.diff(starts + [len(targets[0])])
+    masks = {"all": np.ones(len(types), bool), "words": types == "words", "sentences": types == "sentences"}
+    pt: dict = {"keys": {t: {"prompts": int((types == t).sum()), "keys": int(lengths[types == t].sum())}
+                         for t in ("words", "sentences", "pangram")}, "cer": {}, "diff": {}, "lm_reduction_pct": {}}
+    systems = {f"{arch}_{recipe}_{'lm' if lm else 'greedy'}": specs(arch, recipe, "4s", lm)
+               for arch in ("tds", "bilstm") for recipe in ("default", "tuned") for lm in (False, True)}
+    for name, sp in systems.items():
+        if len(sp) == len(SEEDS):
+            e, k = pooled(sp)
+            pt["cer"][name] = {t: round(100 * e[m].sum() / k[m].sum(), 2) for t, m in masks.items()}
+    comparisons = {f"bilstm_vs_tds_{c}": (systems[f"bilstm_{c}"], systems[f"tds_{c}"])
+                   for c in ("default_greedy", "default_lm", "tuned_greedy", "tuned_lm")}
+    comparisons["bilstm_window4s_vs_1s"] = tuple([str(LOGS / r / f"eval_ctx{w}s") for r in runs("bilstm", "default")]
+                                                 for w in (4, 1))
+    comparisons["bilstm_view3.6_0.4_vs_tds_rf4s"] = (view("3.6_0.4"), rf[4])
+    comparisons["bilstm_view0.9_0.4_vs_view0.9_0.1"] = (view("0.9_0.4"), view("0.9_0.1"))
+    comparisons["bilstm_view1.0_1.0_vs_tds_sym2s"] = (view("1.0_1.0"), sym[2])
+    comparisons["tds_sym1s_vs_tds_rf1s"] = (sym[1], rf[1])
+    for name, (a, b) in comparisons.items():
+        if len(a) == len(b) == len(SEEDS) and all(Path(x.split(":")[0], "test_outputs/decodings.json").exists()
+                                                  for x in a + b):
+            pt["diff"][name] = {t: masked_ci(a, b, m) for t, m in masks.items()}
+    for c in ("bilstm_default", "bilstm_tuned", "tds_default", "tds_tuned"):
+        g, l = pt["cer"].get(f"{c}_greedy"), pt["cer"].get(f"{c}_lm")
+        if g and l:
+            pt["lm_reduction_pct"][c] = {t: round(100 * (1 - l[t] / g[t]), 1) for t in masks}
+    numbers["prompt_types"] = pt
     # LM and correction episodes across all tuned models (matched 4 s context)
     corr = []
     for arch in ENCODERS:
@@ -754,6 +927,7 @@ def main() -> None:
         (args.out / sub).mkdir(parents=True, exist_ok=True)
     numbers: dict = {}
     figure_frame_context(args.out, numbers)
+    figure_app_context(args.out, numbers)
     figure_decoding(args.out, numbers)
     figure_secondary(args.out, numbers)
     table_encoders(args.out, numbers)

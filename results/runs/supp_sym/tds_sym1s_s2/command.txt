@@ -1,0 +1,1 @@
+/home/sci-lab/ece147a/env/bin/python -m emg2qwerty.train model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 'datamodule.padding=[1000,1000]' hydra.run.dir=/home/sci-lab/ece147a/emg2qwerty/logs/supp_sym/tds_sym1s_s2

@@ -130,25 +130,27 @@ def panel_a(fig, spec, seg: dict, label: str = "a") -> None:
     tc = min((k["t"] for k in seg["keys"]), key=lambda t: abs(t - w / 2))
     ax_l.set_xlim(0, w)
     ax_l.set_ylim(-0.6, 2.6)
-    lanes = {2: ("TDS, 1/2/4 s", TDS_C), 1: ("Causal LSTM, past", CAUSAL_C), 0: ("BiLSTM, 2 s", BILSTM_C)}
+    lanes = {2: ("TDS, 1/2/4 s", TDS_C), 1: ("TDS, centred 1/2 s", TDS_C), 0: ("BiLSTM, 1+1 s", BILSTM_C)}
     h = 0.42
-    # TDS: 1 s receptive field (filled) and the widened 2 s / 4 s versions (dashed)
-    ax_l.add_patch(Rectangle((tc - 0.5, 2 - h / 2), 1.0, h, color=TDS_C, lw=0))
-    for half, ls in ((1.0, (0, (3, 2))), (2.0, (0, (1, 1.5)))):
-        x0, x1 = max(0.0, tc - half), min(w, tc + half)
+    # TDS as released: every output sees 0.9 of the receptive field before it and 0.1 after it. The
+    # 1 s field (filled) and the widened 2 s / 4 s versions (dashed, dotted; clipped at the window edge)
+    ax_l.add_patch(Rectangle((tc - 0.9, 2 - h / 2), 1.0, h, color=TDS_C, lw=0))
+    for rf, ls in ((2.0, (0, (3, 2))), (4.0, (0, (1, 1.5)))):
+        x0, x1 = max(0.0, tc - 0.9 * rf), min(w, tc + 0.1 * rf)
         ax_l.add_patch(Rectangle((x0, 2 - h / 2 - 0.08), x1 - x0, h + 0.16, fill=False,
                                  edgecolor=TDS_C, lw=0.8, ls=ls))
-    # causal LSTM: past only
-    ax_l.add_patch(FancyArrowPatch((max(0.0, tc - 2.0), 1), (tc, 1), arrowstyle="-|>", mutation_scale=6,
-                                   color=CAUSAL_C, lw=2.4, shrinkA=0, shrinkB=0))
-    # BiLSTM: 2 s, both directions
+    # TDS retrained with the field centred on the output: 1 s (filled) and 2 s (dashed)
+    ax_l.add_patch(Rectangle((tc - 0.5, 1 - h / 2), 1.0, h, color=TDS_C, lw=0))
+    ax_l.add_patch(Rectangle((tc - 1.0, 1 - h / 2 - 0.08), 2.0, h + 0.16, fill=False, edgecolor=TDS_C, lw=0.8,
+                             ls=(0, (3, 2))))
+    # BiLSTM limited at inference to the view of the centred 2 s TDS: 1 s before and 1 s after the output
     ax_l.add_patch(FancyArrowPatch((tc - 1.0, 0), (tc + 1.0, 0), arrowstyle="<|-|>", mutation_scale=6,
                                    color=BILSTM_C, lw=2.4, shrinkA=0, shrinkB=0))
     for y, (name, colour) in lanes.items():
         ax_l.text(-0.06, y, name, ha="right", va="center", fontsize=7, color=colour, transform=ax_l.transData)
-    tds = " / ".join(f"{v:.1f}" for v in CER["tds"])
-    ax_l.text(w + 0.10, 2, tds, ha="left", va="center", fontsize=7, color=BLACK)
-    ax_l.text(w + 0.10, 1, f"{CER['causal']:.1f}", ha="left", va="center", fontsize=7, color=BLACK)
+    ax_l.text(w + 0.10, 2, " / ".join(f"{v:.1f}" for v in CER["tds"]), ha="left", va="center", fontsize=7, color=BLACK)
+    ax_l.text(w + 0.10, 1, " / ".join(f"{v:.1f}" for v in CER["tds_sym"]), ha="left", va="center", fontsize=7,
+              color=BLACK)
     ax_l.text(w + 0.10, 0, f"{CER['bilstm']:.1f}", ha="left", va="center", fontsize=7, color=BLACK,
               fontweight="bold")
     ax_l.text(w + 0.10, 2.75, "test CER (%)", ha="left", va="bottom", fontsize=6, color=NEUTRAL)
@@ -215,10 +217,15 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=Path.home() / "ece147a/paper_assets/figures")
     ap.add_argument("--numbers", type=Path, default=Path.home() / "ece147a/paper_assets/numbers.json")
     args = ap.parse_args()
-    ctx = json.loads(args.numbers.read_text())["context"]
+    numbers = json.loads(args.numbers.read_text())
+    ctx = numbers["context"]
     tds = [ctx.get(f"tds_rf150_{w}s", []) for w in (1, 2, 4)]
     assert all(len(v) == 3 for v in tds), f"TDS receptive-field runs incomplete: {tds}"
     CER["tds"] = tuple(round(float(np.mean(v)), 1) for v in tds)
+    # all lanes: default recipe, three seeds, greedy decoding
+    views = numbers["views"]
+    CER["tds_sym"] = tuple(round(float(np.mean(views[f"tds_sym_{w}s"]["test"])), 1) for w in (1, 2))
+    CER["bilstm"] = round(float(np.mean(views["bilstm_1.0_1.0"]["test"])), 1)
     seg = json.loads(args.data.read_text())
     args.out.mkdir(parents=True, exist_ok=True)
 

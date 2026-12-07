@@ -116,7 +116,10 @@ def t_sessions(out: Path, nums: dict) -> None:
     rows = []
     for split, idx, name in entries:
         with EMGSessionData(REPO / "data" / f"{name}.hdf5") as sd:
-            minutes, keys, prompts = float(sd.duration_mins), len(sd.ground_truth().text), len(sd.prompts)
+            minutes, keys = float(sd.duration_mins), len(sd.ground_truth().text)
+            # prompts with text: the Enter-terminated segments of the keystroke stream (len(sd.prompts)
+            # also counts one prompt without text)
+            prompts = sum(1 for q in sd.ground_truth().text.split(A.ENTER) if q)
         short = "-".join(name.split("-")[:4])
         s = spectra.get(short)
         db = 10 * 0.5 * (s["diff_from_train_mean"]["250-500"] + s["diff_from_train_mean"]["500-750"]) if s else None
@@ -145,7 +148,12 @@ def t_sessions(out: Path, nums: dict) -> None:
                         "train_windows": sum(r["windows"] for r in train),
                         "val": {k: held[0][k] for k in ("date", "minutes", "keys", "prompts")},
                         "test": {k: held[1][k] for k in ("date", "minutes", "keys", "prompts")},
-                        "days": sorted({r["date"] for r in rows})}
+                        "days": sorted({r["date"] for r in rows}),
+                        # typing speed against the 250-750 Hz power of the last column, 18 sessions
+                        "keys_per_min": {f"{r['split']}{'' if r['idx'] is None else r['idx']}": round(r["keys"] / r["minutes"], 1)
+                                         for r in rows},
+                        "speed_power_r": round(float(np.corrcoef([r["keys"] / r["minutes"] for r in rows],
+                                                                 [r["db"] for r in rows])[0, 1]), 3)}
 
 
 def test_key_split(nums: dict) -> None:
@@ -255,7 +263,7 @@ def t_context(out: Path, nums: dict) -> None:
     ci_all = nums["paired_ci"]
     W = (1, 2, 4, 8)
     lines = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
-             r"Visible context per output frame & 1\,s & 2\,s & 4\,s & 8\,s \\", r"\midrule",
+             r"Symmetric window per output frame & 1\,s & 2\,s & 4\,s & 8\,s \\", r"\midrule",
              r"\multicolumn{5}{@{}l}{\emph{Tuned recipe, three seeds (mean $\pm$ s.d.)}} \\"]
     for a in ("bilstm", "bigru", "tds_bilstm", "lstm_causal", "conformer", "transformer"):
         lines.append(f"{SHORT[a]} & " + " & ".join(msd(vals(A.runs(a, 'tuned'), 'test', f'_ctx{w}s')) for w in W) + r" \\")
@@ -267,12 +275,88 @@ def t_context(out: Path, nums: dict) -> None:
              lambda w: vals([f"e3_resolution/bilstm_hop16_s{s}" for s in (1501, 2)], "test", f"_ctx{w}s"),
              lambda w: vals([f"{tds75[w]}_s{s}" for s in (1501, 2)]), "75ep")):
         lines += [r"\midrule", rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{Default recipe, {title}}}}} \\",
-                  r"BiLSTM, visible window & " + " & ".join(msd(bil(w)) for w in (1, 2, 4)) + r" & -- \\",
-                  r"TDS, receptive field widened & " + " & ".join(msd(tds(w)) for w in (1, 2, 4)) + r" & -- \\",
+                  r"BiLSTM, symmetric window & " + " & ".join(msd(bil(w)) for w in (1, 2, 4)) + r" & -- \\",
+                  r"TDS, receptive field (0.9\,:\,0.1) & " + " & ".join(msd(tds(w)) for w in (1, 2, 4)) + r" & -- \\",
                   r"BiLSTM $-$ TDS [95\% CI] & " + " & ".join(
                       ci(ci_all.get(f"bilstm_ctx{w}s_vs_tds_rf{w}s_{key}")) for w in (1, 2, 4)) + r" & -- \\"]
     lines += [r"\bottomrule", r"\end{tabular}"]
     write(out, "app_context", lines)
+
+
+def t_views(out: Path, nums: dict) -> None:
+    """Default-recipe BiLSTMs decoded under a limited view (no retraining) against TDS trained for it."""
+    ci_all, views = nums["paired_ci"], nums.get("views", {})
+
+    def b(tag: str, split: str = "test") -> str:
+        return msd(views.get(f"bilstm_{tag}", {}).get(split, []))
+
+    def d(key: str) -> str:
+        return ci(ci_all.get(key))
+
+    lines = [r"\begin{tabular}{@{}llrrrr@{}}", r"\toprule",
+             r"Past & Future & BiLSTM, val & BiLSTM, test & TDS, test & BiLSTM $-$ TDS [95\% CI] \\", r"\midrule",
+             r"\multicolumn{6}{@{}l}{\emph{View of TDS with a 1, 2 and 4\,s receptive field (0.9 past : 0.1 future)}} \\"]
+    for w, tag in A.VIEW_TDS.items():
+        past, fut = tag.split("_")
+        lines.append(f"{past}\\,s & {fut}\\,s & {b(tag, 'val')} & {b(tag)} & {msd(vals(A.TDS_RF150[w]))} & "
+                     f"{d(f'bilstm_view{tag}_vs_tds_rf{w}s')} \\\\")
+    if all(len(vals(v)) == len(v) for v in A.TDS_SYM.values()):
+        lines += [r"\midrule", r"\multicolumn{6}{@{}l}{\emph{View of TDS with a centred 1 and 2\,s receptive field}} \\"]
+        for w, tag in A.VIEW_SYM.items():
+            past, fut = tag.split("_")
+            lines.append(f"{float(past):g}\\,s & {float(fut):g}\\,s & {b(tag, 'val')} & {b(tag)} & {msd(vals(A.TDS_SYM[w]))} & "
+                         f"{d(f'bilstm_view{tag}_vs_tds_sym{w}s')} \\\\")
+    lines += [r"\midrule", r"\multicolumn{6}{@{}l}{\emph{Lookahead sweep at 0.9\,s of past (last column: change from the row above)}} \\"]
+    prev = None
+    for fut, tag in A.VIEW_LOOKAHEAD.items():
+        step = d(f"bilstm_view{tag}_vs_view{prev}") if prev else "--"
+        lines.append(f"0.9\\,s & {fut:g}\\,s & {b(tag, 'val')} & {b(tag)} & -- & {step} \\\\")
+        prev = tag
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write(out, "app_views", lines)
+
+
+def t_prompts(out: Path, nums: dict) -> None:
+    """Test CER by prompt type: random words vs sentence fragments."""
+    pt = nums.get("prompt_types")
+    if not pt:
+        MISSING.append("prompt_types")
+        return
+    T = ("all", "words", "sentences")
+
+    def row(label: str, key: str) -> str:
+        c = pt["cer"].get(key)
+        return f"{label} & " + " & ".join(f1(c[t]) if c else "--" for t in T) + r" \\"
+
+    def drow(label: str, key: str) -> str:
+        dd = pt["diff"].get(key)
+        return f"{label} & " + " & ".join(ci(dd[t]) if dd else "--" for t in T) + r" \\"
+
+    k = pt["keys"]
+    total_p = sum(v["prompts"] for v in k.values())
+    total_k = sum(v["keys"] for v in k.values())
+    lines = [r"\begin{tabular}{@{}lrrr@{}}", r"\toprule",
+             r" & All prompts & Random words & Sentences \\", r"\midrule",
+             f"Prompts (keys) & {total_p} ({total_k}) & {k['words']['prompts']} ({k['words']['keys']}) & "
+             f"{k['sentences']['prompts']} ({k['sentences']['keys']}) \\\\"]
+    for title, c in (("Default recipe, greedy", "default_greedy"), ("Tuned recipe, greedy", "tuned_greedy"),
+                     ("Tuned recipe, beam search with LM", "tuned_lm")):
+        lines += [r"\midrule", rf"\multicolumn{{4}}{{@{{}}l}}{{\emph{{{title}}}}} \\",
+                  row("TDS", f"tds_{c}"), row("BiLSTM", f"bilstm_{c}"),
+                  drow(r"BiLSTM $-$ TDS [95\% CI]", f"bilstm_vs_tds_{c}")]
+    red = pt["lm_reduction_pct"]
+    lines += [r"\midrule", r"\multicolumn{4}{@{}l}{\emph{Errors removed by the LM (\%, tuned recipe)}} \\"]
+    for a in ("tds", "bilstm"):
+        r_ = red.get(f"{a}_tuned")
+        lines.append(f"{SHORT[a]} & " + " & ".join(f"{r_[t]:.0f}" if r_ else "--" for t in T) + r" \\")
+    lines += [r"\midrule", r"\multicolumn{4}{@{}l}{\emph{Context, default recipe (change in CER, points)}} \\",
+              drow(r"BiLSTM: lookahead 0.1 $\to$ 0.4\,s", "bilstm_view0.9_0.4_vs_view0.9_0.1"),
+              drow(r"TDS: centred $-$ 0.9\,:\,0.1 field (1\,s)", "tds_sym1s_vs_tds_rf1s"),
+              drow(r"BiLSTM $-$ TDS at 1 + 1\,s", "bilstm_view1.0_1.0_vs_tds_sym2s"),
+              drow(r"BiLSTM $-$ TDS at 3.6 + 0.4\,s", "bilstm_view3.6_0.4_vs_tds_rf4s"),
+              drow(r"BiLSTM: window 1 $\to$ 4\,s", "bilstm_window4s_vs_1s")]
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write(out, "app_prompts", lines)
 
 
 def sweep_cells(runs_fn, model: str) -> list[str]:
@@ -353,6 +437,9 @@ def t_decoding(out: Path, nums: dict) -> None:
                      f"{f1(cor[0], 0)} & {f1(cor[1], 0)} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write(out, "app_decoding", lines)
+    # LM decoding of the default-recipe models (4 s chunks), quoted in the appendix text
+    nums["default_lm_4s"] = {a: round(float(np.mean(v)), 2) for a in ENC
+                             if (v := A.lm_values(a, "default", "4s", "beam_lm"))}
     nums["decoding_tuned_4s"] = {a: {k: ([round(x, 2) for x in v] if isinstance(v, list) else v) for k, v in d.items()}
                                  for a, d in dec.items()}
 
@@ -528,8 +615,10 @@ def main() -> None:
     nums: dict = json.loads((args.out / "numbers.json").read_text())  # from make_assets.py
     app: dict = {}
     nums_in = {"paired_ci": nums["paired_ci"], "secondary": nums["secondary"],
-               "correction_all_tuned": nums["correction_all_tuned"]}
-    for fn in (t_sessions, test_key_split, compute_budget, t_encoders, t_grid, t_seeds, t_context, t_sweeps, t_ctc,
+               "correction_all_tuned": nums["correction_all_tuned"], "views": nums.get("views", {}),
+               "prompt_types": nums.get("prompt_types")}
+    for fn in (t_sessions, test_key_split, compute_budget, t_encoders, t_grid, t_seeds, t_context, t_views, t_prompts,
+               t_sweeps, t_ctc,
                t_decoding, t_ensembles, t_days, t_data, t_frontend, f_curves):
         ctx = {**nums_in, **app}
         if fn is test_key_split or fn is compute_budget:
