@@ -234,9 +234,11 @@ def main() -> None:
 
     # A2b (added 2026-12-05 late): the same receptive fields at the full 150-epoch
     # default budget, so the context comparison also holds without the shorter
-    # budget (1 s = the default-recipe runs arch/tds and e1_seeds/tds_s2).
-    rf150 = ["# Supplement A2b: TDS receptive field 2 s / 4 s at 150 epochs (default recipe)."]
-    for seed in (1501, 2):
+    # budget (1 s = the default-recipe runs arch/tds and e1_seeds/tds_s2/_s3).
+    # A4 (added 2026-12-06): seed 3, so that the comparison has the three seeds
+    # of the main table (finished runs are skipped by the queue).
+    rf150 = ["# Supplement A2b / A4: TDS receptive field 2 s / 4 s at 150 epochs (default recipe)."]
+    for seed in (1501, 2, 3):
         for name, kernel, padding in (("rf2s", 63, "[3600,400]"), ("rf4s", 125, "[7200,800]")):
             rf150.append(line(f"tds_{name}_s{seed}", MODELS["tds"], COMMON, f"seed={seed}",
                               f"module.encoder.kernel_width={kernel}", f"datamodule.padding={padding}"))
@@ -270,6 +272,16 @@ def main() -> None:
                        *frame_rate_overrides("bilstm", 8)))
     (JOBS / "supp_frame.txt").write_text("\n".join(fr) + "\n")
 
+    # A5 (added 2026-12-06): the sampling-rate effect at the full 150-epoch
+    # budget, like A1 for the frame rate (the 125 Hz BiLSTM has not converged
+    # after 75 epochs). 1 kHz input, otherwise the default recipe, 3 seeds; the
+    # 2 kHz references are the default-recipe runs in arch/ and e1_seeds/.
+    fs150 = ["# Supplement A5: 1 kHz input at 150 epochs, otherwise the default recipe (BiLSTM)."]
+    for seed in (1501, 2, 3):
+        fs150.append(line(f"bilstm_fs1000_s{seed}", MODELS["bilstm"], COMMON, f"seed={seed}",
+                          *sample_rate_overrides(1000)))
+    (JOBS / "supp_fs150.txt").write_text("\n".join(fs150) + "\n")
+
     # B1: same-day data at full scale. Leave two sessions out of the 16: the two
     # recorded on the test day (1, 7), the two on the val day (2, 12), or two
     # control pairs (0, 8: 2021-06-03; 4, 9: 2021-07-21). BiLSTM, default recipe,
@@ -287,7 +299,8 @@ def main() -> None:
     (JOBS / "supp_days.txt").write_text("\n".join(days) + "\n")
 
     for f in ("e3_resolution.txt", "e4_data.txt", "e1_seeds.txt", "e1_tune.txt", "frontend.txt",
-              "supp_rf.txt", "supp_rf150.txt", "supp_data_tf.txt", "supp_frame.txt", "supp_days.txt"):
+              "supp_rf.txt", "supp_rf150.txt", "supp_data_tf.txt", "supp_frame.txt", "supp_days.txt",
+              "supp_fs150.txt"):
         n = sum(1 for l in (JOBS / f).read_text().splitlines() if l and not l.startswith("#"))
         print(f"jobs/{f}: {n} runs")
 
