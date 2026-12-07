@@ -1,0 +1,22 @@
+12-07 12:33:28 chain7: jobs/supp_sym.txt
+12-07 12:33:28 chain7: view2.0_2.0 logs/arch/bilstm
+12-07 12:33:28 skip  tds_sym1s_s1501 (done)
+12-07 12:33:28 skip  tds_sym2s_s1501 (done)
+12-07 12:33:28 skip  tds_sym1s_s2 (done)
+12-07 12:33:28 skip  tds_sym2s_s2 (done)
+12-07 12:33:28 skip  tds_sym1s_s3 (done)
+12-07 12:33:28 skip  tds_sym2s_s3 (done)
+12-07 12:33:28 start tds_sym4s_s1501  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.encoder.kernel_width=125 datamodule.padding=[4000,4000]
+bilstm [view2.0_2.0]: whole-session val CER 12.754 (731 s)
+12-07 12:45:40 chain7: view2.0_2.0 logs/e1_seeds/bilstm_s2
+bilstm_s2 [view2.0_2.0]: whole-session val CER 12.445 (731 s)
+12-07 12:57:52 chain7: view2.0_2.0 logs/e1_seeds/bilstm_s3
+bilstm_s3 [view2.0_2.0]: whole-session val CER 13.572 (732 s)
+12-07 13:10:06 chain7: views done
+12-07 13:37:31 end   tds_sym4s_s1501  ok  64.1 min
+12-07 13:37:31 start tds_sym4s_s2  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.encoder.kernel_width=125 datamodule.padding=[4000,4000]
+12-07 14:27:54 end   tds_sym4s_s2  ok  50.4 min
+12-07 14:27:54 start tds_sym4s_s3  model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.encoder.kernel_width=125 datamodule.padding=[4000,4000]
+12-07 15:18:17 end   tds_sym4s_s3  ok  50.4 min
+12-07 15:18:37 queue finished
+12-07 15:18:37 chain7: all done

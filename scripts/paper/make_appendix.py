@@ -301,7 +301,7 @@ def t_views(out: Path, nums: dict) -> None:
         lines.append(f"{past}\\,s & {fut}\\,s & {b(tag, 'val')} & {b(tag)} & {msd(vals(A.TDS_RF150[w]))} & "
                      f"{d(f'bilstm_view{tag}_vs_tds_rf{w}s')} \\\\")
     if all(len(vals(v)) == len(v) for v in A.TDS_SYM.values()):
-        lines += [r"\midrule", r"\multicolumn{6}{@{}l}{\emph{View of TDS with a centred 1 and 2\,s receptive field}} \\"]
+        lines += [r"\midrule", r"\multicolumn{6}{@{}l}{\emph{View of TDS with a centred 1, 2 and 4\,s receptive field}} \\"]
         for w, tag in A.VIEW_SYM.items():
             past, fut = tag.split("_")
             lines.append(f"{float(past):g}\\,s & {float(fut):g}\\,s & {b(tag, 'val')} & {b(tag)} & {msd(vals(A.TDS_SYM[w]))} & "

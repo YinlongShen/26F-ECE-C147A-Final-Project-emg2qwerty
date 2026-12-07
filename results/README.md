@@ -4,12 +4,12 @@ Small result files of every experiment run for the project (subject 89335547, co
 `logs/` on the lab machine with `rsync` (see "Updating" below). Model checkpoints (29 GB), saved emissions
 (16 GB) and the progress-bar stdout logs are **not** included; they stay on the lab machine.
 
-Exported 2026-12-07 after all queues had finished (the last queue, `supp_sym`, finished at 12:18 PST).
+Exported 2026-12-07 after all queues had finished (the last queue, `supp_sym`, finished at 15:18 PST).
 Recurrent encoders also carry a `results_chunk4s.json` (4 s chunks), the protocol the paper uses for them.
 
 ## Quick start
 
-`summary/runs.csv` has one row per finished run (235 runs; whole-session decoding): windowed val CER, whole-session val CER (`valfull`),
+`summary/runs.csv` has one row per finished run (238 runs; whole-session decoding): windowed val CER, whole-session val CER (`valfull`),
 whole-session test CER, insertions / deletions / substitutions (named from the model's point of view), parameter
 count, epochs, optimizer steps, minutes of training data (`train_min`; empty for re-evaluations and for runs
 trained before the field was added), training time in hours (`hours`) and the Hydra overrides of the run.
@@ -46,7 +46,7 @@ Queues:
 | `supp_frame` | 62.5 Hz (TDS, BiLSTM) and 250 Hz (BiLSTM) at 150 epochs |
 | `supp_days` | leave-two-out by recording day (BiLSTM) |
 | `supp_fs150` | BiLSTM with 1 kHz input at 150 epochs, otherwise the default recipe (3 seeds; checks the sampling-rate sweep) |
-| `supp_sym` | TDS with the receptive field centred on the output frame (1 s: 0.5 + 0.5 s, 2 s: 1 + 1 s), default recipe, 3 seeds |
+| `supp_sym` | TDS with the receptive field centred on the output frame (1 s: 0.5 + 0.5 s, 2 s: 1 + 1 s, 4 s: 2 + 2 s), default recipe, 3 seeds |
 | `supp_data_tf` | Transformer at 62.5 Hz with SpecAugment, training data from 1 to 16 sessions (E4 subsets, ~9000 steps) |
 | `ensemble` | posterior averages of 3 seeds (final system: `conformer3_logprob`, selected on val) |
 | `analysis` | CTC feasibility, learned filter responses, LM corpus overlap, session spectra |

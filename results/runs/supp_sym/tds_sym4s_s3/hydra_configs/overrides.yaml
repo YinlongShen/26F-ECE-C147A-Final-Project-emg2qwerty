@@ -1,0 +1,7 @@
+- model=tds_generic
+- transforms=gpu
+- +trainer.precision=16
+- num_workers=8
+- seed=3
+- module.encoder.kernel_width=125
+- datamodule.padding=[4000,4000]

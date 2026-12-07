@@ -336,7 +336,7 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
                 marker="s", ms=3.6, mfc="white", mec=T, mew=0.9, zorder=3)
     style_log2(ax, [0.1, 0.2, 0.4, 0.8, 1.6], ["0.1", "0.2", "0.4", "0.8", "1.6"])
     ax.set_ylim(13, 32)
-    ax.set_xlim(0.085, 1.9)
+    ax.set_xlim(0.085, 2.45)
     ax.set_yticks([15, 20, 25, 30])
     ax.set_xlabel("Lookahead (s)")
     ax.set_title("(c) Lookahead", loc="left")
