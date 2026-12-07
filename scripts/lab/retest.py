@@ -18,10 +18,15 @@ own frame rate).
 chunks of W/4 with W*3/8 of context on each side (so each output sees at
 least 3/8 W of signal on either side).
 
+--view-seconds PAST FUTURE gives every output frame at least PAST seconds of
+signal before it and FUTURE seconds after it (and at most 0.1 s more on each
+side): chunks of 0.1 s with that much context on the left and on the right.
+
 Usage (lab machine, repo root):
     python scripts/lab/retest.py logs/e3_resolution/tds_fs1000_s1501 [...]
     python scripts/lab/retest.py --tag chunk4s --chunk-seconds 4 logs/arch/bilstm [...]
     python scripts/lab/retest.py --tag ctx2s --window-seconds 2 logs/e1_final/bilstm_tuned_s2
+    python scripts/lab/retest.py --tag view0.9_0.4 --view-seconds 0.9 0.4 logs/arch/bilstm
 """
 from __future__ import annotations
 
@@ -67,7 +72,8 @@ def frame_rate(overrides: list[str]) -> float:
 
 
 def retest(run: Path, python: str, tag: str | None = None,
-           chunk_seconds: float | None = None, window_seconds: float | None = None) -> None:
+           chunk_seconds: float | None = None, window_seconds: float | None = None,
+           view_seconds: tuple[float, float] | None = None) -> None:
     run = run.resolve()
     ckpt = best_checkpoint(run)
     overrides = [
@@ -83,6 +89,10 @@ def retest(run: Path, python: str, tag: str | None = None,
         ctx = round(frames * 3 / 8)
         eval_overrides += [f"module.test_chunk_frames={max(1, round(frames / 4))}",
                            f"+module.test_chunk_context=[{ctx},{ctx}]"]
+    if view_seconds is not None:
+        fps = frame_rate(overrides)
+        eval_overrides += [f"module.test_chunk_frames={max(1, round(0.1 * fps))}",
+                           f"+module.test_chunk_context=[{round(view_seconds[0] * fps)},{round(view_seconds[1] * fps)}]"]
     out = run / (f"eval_{tag}" if tag else "retest")
     out.mkdir(exist_ok=True)
     cmd = [python, "-m", "emg2qwerty.train",
@@ -133,13 +143,18 @@ def main() -> None:
                     help="encode the test/val session in chunks of this many seconds (needs --tag)")
     ap.add_argument("--window-seconds", type=float, default=None,
                     help="symmetric visible window per output frame, in seconds (needs --tag)")
+    ap.add_argument("--view-seconds", type=float, nargs=2, default=None, metavar=("PAST", "FUTURE"),
+                    help="least signal every output frame sees before and after it, in seconds (needs --tag)")
     args = ap.parse_args()
-    if (args.chunk_seconds is not None or args.window_seconds is not None) and not args.tag:
-        ap.error("--chunk-seconds / --window-seconds need --tag, so the run's own results are not overwritten")
-    if args.chunk_seconds is not None and args.window_seconds is not None:
-        ap.error("give --chunk-seconds or --window-seconds, not both")
+    protocols = [a for a in (args.chunk_seconds, args.window_seconds, args.view_seconds) if a is not None]
+    if protocols and not args.tag:
+        ap.error("--chunk-seconds / --window-seconds / --view-seconds need --tag, "
+                 "so the run's own results are not overwritten")
+    if len(protocols) > 1:
+        ap.error("give one of --chunk-seconds, --window-seconds, --view-seconds")
     for run in args.runs:
-        retest(run, args.python, args.tag, args.chunk_seconds, args.window_seconds)
+        retest(run, args.python, args.tag, args.chunk_seconds, args.window_seconds,
+               tuple(args.view_seconds) if args.view_seconds else None)
 
 
 if __name__ == "__main__":

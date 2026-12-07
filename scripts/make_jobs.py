@@ -282,6 +282,21 @@ def main() -> None:
                           *sample_rate_overrides(1000)))
     (JOBS / "supp_fs150.txt").write_text("\n".join(fs150) + "\n")
 
+    # A6 (added 2026-12-07, after a review of the paper): TDS sees 0.9 of its
+    # receptive field before and 0.1 after every output (padding [1800,200]), and
+    # the widened models of A2b / A4 keep that split, so they gain mostly past
+    # context. Here the receptive field is centred on the output frame instead:
+    # 1 s is the baseline TDS with only the padding changed (0.5 s on each side),
+    # 2 s uses the kernel of A2b (1 s on each side). Default recipe, 150 epochs,
+    # 3 seeds. This asks whether TDS can use lookahead when it is trained with it.
+    sym = ["# Supplement A6: TDS with a receptive field centred on the output frame (1 / 2 s), 150 epochs."]
+    for seed in (1501, 2, 3):
+        for name, kernel, padding in (("sym1s", None, "[1000,1000]"), ("sym2s", 63, "[2000,2000]")):
+            sym.append(line(f"tds_{name}_s{seed}", MODELS["tds"], COMMON, f"seed={seed}",
+                            *([f"module.encoder.kernel_width={kernel}"] if kernel else []),
+                            f"datamodule.padding={padding}"))
+    (JOBS / "supp_sym.txt").write_text("\n".join(sym) + "\n")
+
     # B1: same-day data at full scale. Leave two sessions out of the 16: the two
     # recorded on the test day (1, 7), the two on the val day (2, 12), or two
     # control pairs (0, 8: 2021-06-03; 4, 9: 2021-07-21). BiLSTM, default recipe,
@@ -300,7 +315,7 @@ def main() -> None:
 
     for f in ("e3_resolution.txt", "e4_data.txt", "e1_seeds.txt", "e1_tune.txt", "frontend.txt",
               "supp_rf.txt", "supp_rf150.txt", "supp_data_tf.txt", "supp_frame.txt", "supp_days.txt",
-              "supp_fs150.txt"):
+              "supp_fs150.txt", "supp_sym.txt"):
         n = sum(1 for l in (JOBS / f).read_text().splitlines() if l and not l.startswith("#"))
         print(f"jobs/{f}: {n} runs")
 
