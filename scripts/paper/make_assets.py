@@ -55,9 +55,10 @@ TDS_RF150 = {1: ["arch/tds", "e1_seeds/tds_s2", "e1_seeds/tds_s3"],
 # a sweep of the lookahead at 0.9 s of past, and the centred views of the TDS runs below.
 VIEW_TDS = {1: "0.9_0.1", 2: "1.8_0.2", 4: "3.6_0.4"}
 VIEW_LOOKAHEAD = {0.1: "0.9_0.1", 0.2: "0.9_0.2", 0.4: "0.9_0.4", 0.8: "0.9_0.8", 1.6: "0.9_1.6"}
-VIEW_SYM = {1: "0.5_0.5", 2: "1.0_1.0"}
-# TDS retrained with its receptive field centred on the output frame (1 s: 0.5 + 0.5 s, 2 s: 1 + 1 s)
-TDS_SYM = {w: [f"supp_sym/tds_sym{w}s_s{s}" for s in SEEDS] for w in (1, 2)}
+VIEW_SYM = {1: "0.5_0.5", 2: "1.0_1.0", 4: "2.0_2.0"}
+# TDS retrained with its receptive field centred on the output frame (1 s: 0.5 + 0.5 s, 2 s: 1 + 1 s,
+# 4 s: 2 + 2 s)
+TDS_SYM = {w: [f"supp_sym/tds_sym{w}s_s{s}" for s in SEEDS] for w in (1, 2, 4)}
 # BiLSTM with 1 kHz input at the default 150-epoch budget (A5); 2 kHz = the default recipe
 FS1K150 = [f"supp_fs150/bilstm_fs1000_s{s}" for s in SEEDS]
 MISSING: list[str] = []
@@ -783,6 +784,11 @@ def statistics(numbers: dict) -> None:
         view_pairs[f"tds_sym{w}s_vs_tds_rf{w}s"] = (sym[w], rf[w])
         view_pairs[f"bilstm_view{VIEW_SYM[w]}_vs_tds_sym{w}s"] = (view(VIEW_SYM[w]), sym[w])
     view_pairs["tds_sym2s_vs_tds_sym1s"] = (sym[2], sym[1])
+    view_pairs["tds_sym4s_vs_tds_sym2s"] = (sym[4], sym[2])
+    view_pairs["tds_sym4s_vs_tds_sym1s"] = (sym[4], sym[1])
+    view_pairs["tds_sym4s_vs_tds_rf1s"] = (sym[4], rf[1])
+    view_pairs["bilstm_view2.0_2.0_vs_view1.0_1.0"] = (view("2.0_2.0"), view("1.0_1.0"))
+    view_pairs["bilstm_chunk4s_vs_tds_sym4s"] = (chunk4, sym[4])
     view_pairs["bilstm_view1.0_1.0_vs_view0.5_0.5"] = (view("1.0_1.0"), view("0.5_0.5"))
     view_pairs["tds_sym2s_vs_tds_rf1s"] = (sym[2], rf[1])
     view_pairs["bilstm_chunk4s_vs_tds_sym2s"] = (chunk4, sym[2])

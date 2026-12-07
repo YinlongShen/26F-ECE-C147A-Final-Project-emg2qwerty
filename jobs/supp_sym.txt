@@ -1,7 +1,10 @@
-# Supplement A6: TDS with a receptive field centred on the output frame (1 / 2 s), 150 epochs.
+# Supplement A6: TDS with a receptive field centred on the output frame (1 / 2 / 4 s), 150 epochs.
 tds_sym1s_s1501              | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 datamodule.padding=[1000,1000]
 tds_sym2s_s1501              | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.encoder.kernel_width=63 datamodule.padding=[2000,2000]
 tds_sym1s_s2                 | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 datamodule.padding=[1000,1000]
 tds_sym2s_s2                 | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.encoder.kernel_width=63 datamodule.padding=[2000,2000]
 tds_sym1s_s3                 | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 datamodule.padding=[1000,1000]
 tds_sym2s_s3                 | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.encoder.kernel_width=63 datamodule.padding=[2000,2000]
+tds_sym4s_s1501              | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=1501 module.encoder.kernel_width=125 datamodule.padding=[4000,4000]
+tds_sym4s_s2                 | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=2 module.encoder.kernel_width=125 datamodule.padding=[4000,4000]
+tds_sym4s_s3                 | model=tds_generic transforms=gpu +trainer.precision=16 num_workers=8 seed=3 module.encoder.kernel_width=125 datamodule.padding=[4000,4000]

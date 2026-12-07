@@ -289,12 +289,16 @@ def main() -> None:
     # 1 s is the baseline TDS with only the padding changed (0.5 s on each side),
     # 2 s uses the kernel of A2b (1 s on each side). Default recipe, 150 epochs,
     # 3 seeds. This asks whether TDS can use lookahead when it is trained with it.
-    sym = ["# Supplement A6: TDS with a receptive field centred on the output frame (1 / 2 s), 150 epochs."]
-    for seed in (1501, 2, 3):
-        for name, kernel, padding in (("sym1s", None, "[1000,1000]"), ("sym2s", 63, "[2000,2000]")):
-            sym.append(line(f"tds_{name}_s{seed}", MODELS["tds"], COMMON, f"seed={seed}",
-                            *([f"module.encoder.kernel_width={kernel}"] if kernel else []),
-                            f"datamodule.padding={padding}"))
+    # The centred 4 s field (kernel of A2b / A4, 2 s on each side) was added the same
+    # day, after the 1 s and 2 s runs, to complete the curve; it runs last.
+    sym = ["# Supplement A6: TDS with a receptive field centred on the output frame (1 / 2 / 4 s), 150 epochs."]
+    widths = (("sym1s", None, "[1000,1000]"), ("sym2s", 63, "[2000,2000]"), ("sym4s", 125, "[4000,4000]"))
+    for group in (widths[:2], widths[2:]):
+        for seed in (1501, 2, 3):
+            for name, kernel, padding in group:
+                sym.append(line(f"tds_{name}_s{seed}", MODELS["tds"], COMMON, f"seed={seed}",
+                                *([f"module.encoder.kernel_width={kernel}"] if kernel else []),
+                                f"datamodule.padding={padding}"))
     (JOBS / "supp_sym.txt").write_text("\n".join(sym) + "\n")
 
     # B1: same-day data at full scale. Leave two sessions out of the 16: the two
