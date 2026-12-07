@@ -77,10 +77,10 @@ SYMBOL = "DejaVu Sans"  # check and ballot marks (not in Liberation Sans)
 NEUTRAL = CATEGORICAL[5]
 SHADE = "#EDEDED"
 # Test CER (%) shown in panel a (paper Sec. 3.3): TDS with a 1 / 2 / 4 s receptive field,
-# default recipe at 150 epochs, seeds 1501 and 2 (arch/tds, e1_seeds/tds_s2, supp_rf150/*;
-# numbers.json context.tds_rf150_*), tuned causal LSTM (three seeds), tuned BiLSTM decoded
+# default recipe at 150 epochs, three seeds (filled in main() from make_assets.py's
+# numbers.json, context.tds_rf150_*), tuned causal LSTM (three seeds), tuned BiLSTM decoded
 # with a symmetric 2 s window (three seeds).
-CER = {"tds": (22.3, 20.7, 21.4), "causal": 18.9, "bilstm": 13.2}
+CER = {"tds": None, "causal": 18.9, "bilstm": 13.2}
 SHOW = {" ": "␣", "⌫": "⌫", "⏎": "⏎"}
 
 
@@ -213,7 +213,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, default=REPO / "logs/analysis/fig1_segment.json")
     ap.add_argument("--out", type=Path, default=Path.home() / "ece147a/paper_assets/figures")
+    ap.add_argument("--numbers", type=Path, default=Path.home() / "ece147a/paper_assets/numbers.json")
     args = ap.parse_args()
+    ctx = json.loads(args.numbers.read_text())["context"]
+    tds = [ctx.get(f"tds_rf150_{w}s", []) for w in (1, 2, 4)]
+    assert all(len(v) == 3 for v in tds), f"TDS receptive-field runs incomplete: {tds}"
+    CER["tds"] = tuple(round(float(np.mean(v)), 1) for v in tds)
     seg = json.loads(args.data.read_text())
     args.out.mkdir(parents=True, exist_ok=True)
 

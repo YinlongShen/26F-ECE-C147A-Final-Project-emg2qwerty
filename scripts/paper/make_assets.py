@@ -44,10 +44,13 @@ MARKERS = {"bilstm": "o", "tds": "s", "bigru": "^", "tds_bilstm": "D", "conforme
 RECURRENT = ("bilstm", "bigru", "tds_bilstm", "lstm_causal")
 ATTENTION = ("conformer", "transformer")
 INK, INK2, GRID, LIGHT = "#191919", "#666666", "#e6e6e6", "#b3b3b3"
-# TDS receptive field 1 / 2 / 4 s at the default 150-epoch budget (seeds 1501 and 2)
-TDS_RF150 = {1: ["arch/tds", "e1_seeds/tds_s2"],
-             2: ["supp_rf150/tds_rf2s_s1501", "supp_rf150/tds_rf2s_s2"],
-             4: ["supp_rf150/tds_rf4s_s1501", "supp_rf150/tds_rf4s_s2"]}
+# TDS receptive field 1 / 2 / 4 s at the default 150-epoch budget (seeds 1501, 2, 3;
+# 1 s = the default-recipe runs of the main table)
+TDS_RF150 = {1: ["arch/tds", "e1_seeds/tds_s2", "e1_seeds/tds_s3"],
+             2: [f"supp_rf150/tds_rf2s_s{s}" for s in SEEDS],
+             4: [f"supp_rf150/tds_rf4s_s{s}" for s in SEEDS]}
+# BiLSTM with 1 kHz input at the default 150-epoch budget (A5); 2 kHz = the default recipe
+FS1K150 = [f"supp_fs150/bilstm_fs1000_s{s}" for s in SEEDS]
 MISSING: list[str] = []
 
 plt.rcParams.update({
@@ -259,22 +262,19 @@ def figure_frame_context(out: Path, numbers: dict) -> None:
                 ax.scatter([w * 1.12], [31.4], marker="^", s=14, color=COLORS[arch], zorder=4, clip_on=False)
                 ax.annotate(f"{m:.0f}%", (w * 1.24, 31.4), color=INK2, fontsize=6.2, ha="left", va="center")
     # The same comparison without tuning, at the default 150-epoch budget (dashed,
-    # seeds 1501 and 2): TDS retrained with a 1 / 2 / 4 s receptive field (A2b) and
+    # three seeds): TDS retrained with a 1 / 2 / 4 s receptive field (A2b, A4) and
     # the default-recipe BiLSTM decoded with windows of the same widths. The 75-epoch
-    # versions (A2 and the E3 BiLSTM) and the 3-seed default BiLSTM: numbers.json only.
+    # versions (A2 and the E3 BiLSTM, seeds 1501 and 2): numbers.json only.
     tds150, bil150 = {}, {}
     for w, run_list in TDS_RF150.items():
         v = values(run_list)
         if len(v) == len(run_list):
             tds150[w] = v
             ctx[f"tds_rf150_{w}s"] = [round(x, 2) for x in v]
-        v = values(["arch/bilstm", "e1_seeds/bilstm_s2"], "test", f"_ctx{w}s")
-        if len(v) == 2:
+        v = values(runs("bilstm", "default"), "test", f"_ctx{w}s")
+        if len(v) == len(SEEDS):
             bil150[w] = v
             ctx[f"bilstm_150ep_{w}s"] = [round(x, 2) for x in v]
-        v = values(runs("bilstm", "default"), "test", f"_ctx{w}s")
-        if v:
-            ctx[f"bilstm_default_{w}s"] = [round(x, 2) for x in v]
     for w, name in ((1, "e3_resolution/tds_hop16"), (2, "supp_rf/tds_rf2s"), (4, "supp_rf/tds_rf4s")):
         v = values([f"{name}_s{s}" for s in (1501, 2)])
         if v:
@@ -394,6 +394,14 @@ def figure_secondary(out: Path, numbers: dict) -> None:
                    linewidths=0.9, zorder=3)
     ax.scatter([], [], marker="D", s=16, facecolors="white", edgecolors=INK2, linewidths=0.9,
                label="2 kHz, bins $\\leq$500 Hz")
+    # the BiLSTM at the full 150-epoch budget (A5; 2 kHz = the default recipe), dashed as in Fig. 2a
+    full = {1000: values(FS1K150, "test", "_chunk4s"), 2000: values(runs("bilstm", "default"), "test", "_chunk4s")}
+    for fs, v in full.items():
+        sec[f"bilstm_150ep_fs{fs}"] = [round(x, 2) for x in v]
+    if all(len(v) == len(SEEDS) for v in full.values()):
+        ax.plot(list(full), [mean(v) for v in full.values()], color=COLORS["bilstm"], ls="--", lw=1.0,
+                marker="o", ms=3.6, mfc="white", mec=COLORS["bilstm"], mew=0.9, zorder=3,
+                label="BiLSTM, 150 epochs")
     style_log2(ax, [250, 500, 1000, 2000], ["250", "500", "1000", "2000"])
     ax.set_xlabel("Sampling rate (Hz), 125 Hz frames")
     ax.set_ylabel("Test CER (%)")
@@ -625,12 +633,17 @@ def statistics(numbers: dict) -> None:
         b = [str(LOGS / f"{name}_s{s}") for s in (1501, 2)]
         if all(Path(x, "test_outputs/decodings.json").exists() for x in a + b):
             pairs[f"bilstm_ctx{w}s_vs_tds_rf{w}s_75ep"] = (a, b)
-    # the same at the default 150-epoch budget: default-recipe BiLSTM (seeds 1501, 2) vs A2b
+    # the same at the default 150-epoch budget: default-recipe BiLSTM vs A2b / A4 (three seeds)
     for w, tds in TDS_RF150.items():
-        a = [str(LOGS / r / f"eval_ctx{w}s") for r in ("arch/bilstm", "e1_seeds/bilstm_s2")]
+        a = [str(LOGS / r / f"eval_ctx{w}s") for r in runs("bilstm", "default")]
         b = [str(LOGS / r) for r in tds]
         if all(Path(x, "test_outputs/decodings.json").exists() for x in a + b):
             pairs[f"bilstm_ctx{w}s_vs_tds_rf{w}s_150ep"] = (a, b)
+    # sampling rate at the default 150-epoch budget (A5): 1 kHz vs 2 kHz input, BiLSTM, 4 s chunks
+    a = [str(LOGS / r / "eval_chunk4s") for r in FS1K150]
+    b = [str(LOGS / r / "eval_chunk4s") for r in runs("bilstm", "default")]
+    if all(Path(x, "test_outputs/decodings.json").exists() for x in a + b):
+        pairs["bilstm_fs1000_vs_2000_150ep_4s"] = (a, b)
     b250 = [str(LOGS / f"supp_frame/bilstm_hop8_s{s}/eval_chunk4s") for s in (1501, 2)]
     if all(Path(x, "test_outputs/decodings.json").exists() for x in b250):
         numbers["bilstm_250_150ep_4s"] = values([f"supp_frame/bilstm_hop8_s{s}" for s in (1501, 2)], "test", "_chunk4s")
@@ -746,7 +759,10 @@ def main() -> None:
     table_final(args.out, numbers)
     if not args.skip_stats:
         statistics(numbers)
-        table_study_map(args.out, numbers)
+        try:
+            table_study_map(args.out, numbers)
+        except KeyError as e:  # runs still training
+            print(f"study map skipped: {e} not available yet")
     numbers["missing"] = sorted(set(MISSING))
     (args.out / "numbers.json").write_text(json.dumps(numbers, indent=1))
     print(f"wrote {args.out}; {len(numbers['missing'])} missing result files")

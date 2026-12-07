@@ -260,12 +260,13 @@ def t_context(out: Path, nums: dict) -> None:
     for a in ("bilstm", "bigru", "tds_bilstm", "lstm_causal", "conformer", "transformer"):
         lines.append(f"{SHORT[a]} & " + " & ".join(msd(vals(A.runs(a, 'tuned'), 'test', f'_ctx{w}s')) for w in W) + r" \\")
     tds75 = {1: "e3_resolution/tds_hop16", 2: "supp_rf/tds_rf2s", 4: "supp_rf/tds_rf4s"}
-    for budget, bil, tds, key in (
-            ("150", lambda w: vals(["arch/bilstm", "e1_seeds/bilstm_s2"], "test", f"_ctx{w}s"),
+    for title, bil, tds, key in (
+            ("150 epochs, three seeds", lambda w: vals(A.runs("bilstm", "default"), "test", f"_ctx{w}s"),
              lambda w: vals(A.TDS_RF150[w]), "150ep"),
-            ("75", lambda w: vals([f"e3_resolution/bilstm_hop16_s{s}" for s in (1501, 2)], "test", f"_ctx{w}s"),
+            ("75 epochs, seeds 1501 and 2",
+             lambda w: vals([f"e3_resolution/bilstm_hop16_s{s}" for s in (1501, 2)], "test", f"_ctx{w}s"),
              lambda w: vals([f"{tds75[w]}_s{s}" for s in (1501, 2)]), "75ep")):
-        lines += [r"\midrule", rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{Default recipe, {budget} epochs, seeds 1501 and 2}}}} \\",
+        lines += [r"\midrule", rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{Default recipe, {title}}}}} \\",
                   r"BiLSTM, visible window & " + " & ".join(msd(bil(w)) for w in (1, 2, 4)) + r" & -- \\",
                   r"TDS, receptive field widened & " + " & ".join(msd(tds(w)) for w in (1, 2, 4)) + r" & -- \\",
                   r"BiLSTM $-$ TDS [95\% CI] & " + " & ".join(
@@ -294,10 +295,11 @@ def t_sweeps(out: Path, nums: dict) -> None:
             ("low-pass 500\\,Hz$^\\dagger$", only_bilstm("lowpass1000")),
             ("low-pass 250\\,Hz$^\\dagger$", only_bilstm("lowpass500")),
             ("low-pass 125\\,Hz$^\\dagger$", only_bilstm("lowpass250")),
-            ("Frame rate at 150 epochs (default recipe)", None),
-            ("62.5\\,Hz", lambda m: [f"supp_frame/{m}_hop32_s{s}" for s in SEEDS]),
-            ("125\\,Hz", lambda m: A.runs(m, "default")),
-            ("250\\,Hz", lambda m: [f"supp_frame/bilstm_hop8_s{s}" for s in (1501, 2)] if m == "bilstm" else [])]
+            ("Default recipe at 150 epochs, one change per row (three seeds)", None),
+            ("default (125\\,Hz, 2\\,kHz)", lambda m: A.runs(m, "default")),
+            ("62.5\\,Hz frames", lambda m: [f"supp_frame/{m}_hop32_s{s}" for s in SEEDS]),
+            ("250\\,Hz frames$^\\ddagger$", lambda m: [f"supp_frame/bilstm_hop8_s{s}" for s in (1501, 2)] if m == "bilstm" else []),
+            ("1\\,kHz input", lambda m: A.FS1K150 if m == "bilstm" else [])]
     lines = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule",
              r" & \multicolumn{2}{c}{TDS} & \multicolumn{2}{c}{BiLSTM (4\,s chunks)} \\",
              r"\cmidrule(lr){2-3}\cmidrule(l){4-5}", r"Condition & Val & Test & Val & Test \\"]
