@@ -9,7 +9,7 @@ decoded greedily, with beam search, and with beam search plus a 6-gram character
 the log-posteriors of three tuned Conformer seeds and decodes them with beam search and the LM. Its test CER is
 **6.57%** (95% paired bootstrap interval over prompts **[5.43, 7.74]**); all choices were made on the
 validation session (val CER 5.88%). The paper's main claim: context use, not context length, separates the sequence encoders from the TDS
-baseline. A longer receptive field does not help TDS (21.9%, 20.9% and 21.5% test CER at 1, 2 and 4 s). Centring
+baseline. A longer receptive field helps TDS by at most 1.0 point (21.9%, 20.9% and 21.5% test CER at 1, 2 and 4 s). Centring
 the field on the output, which gives TDS more than the baseline's 0.1 s of lookahead, lowers its error to 19.7%
 (1 s) and 19.3% (2 s), but a BiLSTM limited at inference to the same 1 s on each side of the output reaches 15.9%. On this dataset the
 LM acts as a spelling prior: it cuts errors on ordinary typing by 47–60% but adds errors inside
@@ -38,7 +38,7 @@ The starter repo ends at commit `376923b`; `git diff 376923b HEAD` shows all our
 | Ensemble: averages the posteriors or log-posteriors of several runs | [scripts/ensemble.py](scripts/ensemble.py) |
 | Job generation, val-only config selection, queue runner, re-evaluation | [scripts/make_jobs.py](scripts/make_jobs.py), [scripts/select_tuned.py](scripts/select_tuned.py), [scripts/lab/run_queue.py](scripts/lab/run_queue.py), [scripts/lab/retest.py](scripts/lab/retest.py) |
 | Analysis: error decomposition and bootstrap, beam-vs-greedy, CTC feasibility, learned filters, LM corpus overlap, session spectra, typing statistics, filter swap | [analyze_errors.py](scripts/analyze_errors.py), [beam_vs_greedy.py](scripts/beam_vs_greedy.py), [ctc_feasibility.py](scripts/ctc_feasibility.py), [filter_responses.py](scripts/filter_responses.py), [lm_overlap.py](scripts/lm_overlap.py), [session_spectra.py](scripts/session_spectra.py), [typing_stats.py](scripts/typing_stats.py), [lab/swap_frontend.py](scripts/lab/swap_frontend.py) |
-| Paper figures and tables | [scripts/paper/make_assets.py](scripts/paper/make_assets.py), [fig1_data.py](scripts/paper/fig1_data.py), [fig1_plot.py](scripts/paper/fig1_plot.py) |
+| Paper figures and tables | [scripts/paper/make_assets.py](scripts/paper/make_assets.py), [make_appendix.py](scripts/paper/make_appendix.py), [fig1_data.py](scripts/paper/fig1_data.py), [fig1_plot.py](scripts/paper/fig1_plot.py) |
 | Tests for the new encoders and metrics | [emg2qwerty/tests/encoders_test.py](emg2qwerty/tests/encoders_test.py), [metrics_test.py](emg2qwerty/tests/metrics_test.py) |
 
 ## Setup
@@ -77,7 +77,7 @@ the training list (data-efficiency and leave-two-out runs); val and test never c
 ### Check the reported numbers from `results/` (no GPU, no data)
 
 ```bash
-# summary table (207 runs): byte-identical to the committed results/summary/runs.csv
+# summary table (238 runs): byte-identical to the committed results/summary/runs.csv
 python scripts/collect_results.py results/runs --show-test --out runs_check.csv
 cmp runs_check.csv results/summary/runs.csv
 
@@ -87,17 +87,21 @@ ln -s results/runs logs
 # final system: CER 6.57 [5.43, 7.74], S 179 / D 88 / I 37 of 4627 keys
 python scripts/analyze_errors.py logs/ensemble/conformer3_logprob:main
 
-# paper figures (frame_context, decoding, secondary) and tables (encoders.tex, final.tex) + numbers.json
-python scripts/paper/make_assets.py --out <out_dir>
-python scripts/paper/fig1_plot.py --out <out_dir>/figures     # Figure 1, from logs/analysis/fig1_segment.json
-
 # regenerate the val-selected tuned configs (jobs/e1_final.txt, jobs/e1_selection.json)
 python scripts/select_tuned.py
+
+# paper figures (frame_context, app_context, decoding, secondary), tables (encoders, final, study_map) + numbers.json
+python scripts/paper/make_assets.py --out <out_dir>
+# appendix tables (app_*.tex), figure app_curves + appendix_numbers.json; reads <out_dir>/numbers.json
+# and jobs/e1_selection.json, so run it after the two commands above
+python scripts/paper/make_appendix.py --out <out_dir>
+python scripts/paper/fig1_plot.py --out <out_dir>/figures     # Figure 1, from logs/analysis/fig1_segment.json
 ```
 
-`make_assets.py` prints `0 missing result files` when every input is present. It computes its own bootstrap
-(4000 resamples), so `final.tex` shows the interval to one decimal, [5.4, 7.7]; the two-decimal interval above
-comes from `analyze_errors.py` (10000 resamples).
+`make_assets.py` and `make_appendix.py` print `0 missing` when every input is present. `make_appendix.py` also needs the session files in `data/`: its first table, `app_sessions.tex`, reads
+durations and keystroke counts from them, and without them the script stops before writing the others. `make_assets.py` computes its own bootstrap (4000 resamples), so `final.tex` shows the
+interval to one decimal, [5.4, 7.7]; the two-decimal interval above comes from `analyze_errors.py` (10000
+resamples).
 
 ### Train one run
 
@@ -147,14 +151,14 @@ python scripts/decode_lm.py logs/ensemble/conformer3_logprob --tag main
 
 ## Experiment map
 
-| Queue | Source | Runs | What it is | Used in (`make_assets.py` output) |
+| Queue | Source | Runs | What it is | Used in (`make_assets.py` / `make_appendix.py` output) |
 |---|---|---|---|---|
 | `arch` | [jobs/arch.txt](jobs/arch.txt) | 8 | 7 encoders, default recipe, 150 epochs, seed 1501; `tds_faithful` = original CPU feature pipeline | `encoders.tex`, `final.tex` |
 | `e1_seeds` | [jobs/e1_seeds.txt](jobs/e1_seeds.txt) | 14 | the same, seeds 2 and 3 | `encoders.tex`, `final.tex` |
 | `e1_tune` | [jobs/e1_tune.txt](jobs/e1_tune.txt) | 50 | equal-budget grid: frame rate × SpecAugment × sampling rate, 75 epochs | `frame_context` (b); selection |
 | `e1_final` | `jobs/e1_final.txt`, written by `select_tuned.py` (not committed) | 21 | each encoder's val-selected config, 150 epochs, 3 seeds | `encoders.tex`, `decoding`, `app_context` |
 | `e3_resolution` | [jobs/e3_resolution.txt](jobs/e3_resolution.txt) | 36 | frame rate, sampling rate, band cut, low-pass control, no context trimming; TDS and BiLSTM, 75 epochs | `frame_context` (a), `secondary` (a) |
-| `frontend` | [jobs/frontend.txt](jobs/frontend.txt) | 6 | learnable filterbank (STFT or random init); `frontend_swap` = filters reset to the STFT | quoted in the text (PLAN §5–5.3) |
+| `frontend` | [jobs/frontend.txt](jobs/frontend.txt) | 6 | learnable filterbank (STFT or random init); `frontend_swap` = filters reset to the STFT | `app_frontend.tex` |
 | `e4_data` | [jobs/e4_data.txt](jobs/e4_data.txt) | 47 | 1–16 training sessions at ~9000 optimizer steps; date subsets | `secondary` (d) |
 | `supp_rf` | [jobs/supp_rf.txt](jobs/supp_rf.txt) | 4 | TDS with a 2 s / 4 s receptive field, 75 epochs | `app_context.tex` |
 | `supp_rf150` | [jobs/supp_rf150.txt](jobs/supp_rf150.txt) | 6 | the same at 150 epochs, 3 seeds | `frame_context` (c), Fig. 1 |
@@ -166,8 +170,11 @@ python scripts/decode_lm.py logs/ensemble/conformer3_logprob --tag main
 | `ensemble` | no job file: `scripts/ensemble.py` + `scripts/decode_lm.py` | 6 | posterior / log-posterior averages: 3 Conformer seeds, 3 Transformer seeds, or all 6; final system `conformer3_logprob` (selected on val) | `final.tex`, `decoding` (b) |
 
 Run counts are rows of `results/summary/runs.csv` (ensembles: directories under `results/runs/ensemble/`). The
-remaining `jobs/` files (`smoke*`, `bench*`, `core`) were development runs and are not exported. Paper figure and
-table numbers for each output: TODO(verify) once the paper is final (the paper source is not in this repo).
+remaining `jobs/` files (`smoke*`, `bench*`, `core`) were development runs and are not exported. Paper figures and
+tables: Fig. 1 = `fig1_variant_A.pdf` from `fig1_plot.py` (panels a and b; `overview.pdf` in the paper source).
+`make_assets.py` writes Fig. 2-4 (`frame_context`, `decoding`, `secondary`), Table 1 (`encoders.tex`), Table 2
+(`final.tex`), the appendix figure `app_context.pdf` and `study_map.tex` (not used in the paper). `make_appendix.py`
+writes the appendix tables (`app_*.tex`) and `app_curves.pdf`. The paper source is not in this repo.
 
 ## Results layout
 
@@ -176,7 +183,7 @@ All small result files (configs, commands, metrics, predictions, TensorBoard log
 
 ## Notes for graders
 
-- **Not in the repo:** model checkpoints (27 GB) and saved emissions (12 GB) stay on the lab machine. Retraining
+- **Not in the repo:** model checkpoints (29 GB) and saved emissions (16 GB) stay on the lab machine. Retraining
   needs the data and a GPU. Re-running LM decoding or the ensemble needs the emissions, which a training or
   `retest.py` run writes to `test_outputs/` and `valfull_outputs/`.
 - **Insertion/deletion names are swapped in the logs.** The released `CharacterErrorRates` edits the prediction
